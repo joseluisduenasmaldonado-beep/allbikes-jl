@@ -57,15 +57,12 @@ La CI (`.github/workflows/ci.yml`) ejecuta exactamente eso con Node 22.
 
 Hecho: reestructuración en monorepo, backend por capas con 23 pruebas, frontend reparado (componentes de Reservas y Contacto) con 7 pruebas, carpeta `database/` con esquema, seed y migración 001, CI, README y licencia MIT.
 
+- Publicado en GitHub (repo público `allbikes-jl`, rama `main`) con la CI en verde. El correo del repo es el noreply de GitHub (configurado solo en este repo).
+- Base local `allbikes` migrada con la 001 (9-dic-2026). El respaldo previo de `reservas` y `contactos` está en `ADSO/respaldos/` (fuera del repo) y se comprobó restaurándolo en una base temporal.
+- No hay `mysql`/`mysqldump` en el PATH: para respaldos, usar un script Node con `mysql2` y `src/config/env.js`. Ojo: `mysql2` devuelve las columnas JSON como objetos y hay que pasarlas por `JSON.stringify` antes de generar `INSERT`.
+
 ### Pendiente, en orden
 
-1. **Subir a GitHub:** el repo local tiene archivos en stage y todavía ningún commit.
-   - Requiere `gh auth login` (lo hace el usuario). GitHub CLI está en `C:\Program Files\GitHub CLI\gh.exe` y puede no estar en el PATH de bash.
-   - Configurar en este repo (`git config user.email`, no `--global`) el correo noreply de GitHub: `<id>+<usuario>@users.noreply.github.com`, que se obtiene con `gh api user`.
-   - Crear el repo público `allbikes-jl` (`gh repo create allbikes-jl --public --source=. --push`) y verificar que la CI pase.
-2. **Migrar la base local:** la base `allbikes` todavía tiene el esquema viejo (`reservas.services` en JSON, sin `estado`), por eso hoy `GET /api/reservas` falla.
-   - La migración `001_reserva_servicios_y_taller.sql` ya se probó en una copia.
-   - Pedir permiso, respaldar `reservas` y `contactos`, y ejecutarla.
-3. **Autenticación:** las rutas de gestión y las de listar/eliminar reservas son públicas. Propuesta: tabla `usuarios`, login con bcrypt + JWT y un middleware `requireAuth` en las rutas de gestión. En el frontend, ocultar el botón "Ver reservas" de la página pública.
-4. **Panel de administración en Angular** para clientes, bicicletas y órdenes (la API ya existe), con rutas en `app.routes.ts` y carga diferida.
-5. Mejoras menores: paginación en los listados, rate limiting en `POST /reservas` y `POST /contacto`, y elegir dónde desplegar (backend + MySQL y frontend en el mismo dominio bajo `/api`).
+1. **Autenticación:** las rutas de gestión y las de listar/eliminar reservas son públicas. Propuesta: tabla `usuarios`, login con bcrypt + JWT y un middleware `requireAuth` en las rutas de gestión. En el frontend, ocultar el botón "Ver reservas" de la página pública.
+2. **Panel de administración en Angular** para clientes, bicicletas y órdenes (la API ya existe), con rutas en `app.routes.ts` y carga diferida.
+3. Mejoras menores: actualizar `actions/checkout` y `actions/setup-node` a v5 en la CI (las v4 usan Node 20, ya obsoleto), paginación en los listados, rate limiting en `POST /reservas` y `POST /contacto`, y elegir dónde desplegar (backend + MySQL y frontend en el mismo dominio bajo `/api`).
