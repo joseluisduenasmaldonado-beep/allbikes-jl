@@ -1,21 +1,46 @@
 // Construye la aplicación Express sin abrir el puerto, para poder probarla con Supertest.
+const fs = require('node:fs');
+const path = require('node:path');
 const express = require('express');
 const cors = require('cors');
 const { env } = require('./config/env');
+const pool = require('./db/pool');
 const routes = require('./routes');
+const { cabeceras } = require('./middlewares/seguridad');
 const notFound = require('./middlewares/notFound');
 const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
 
+app.set('trust proxy', env.trustProxy);
+app.use(cabeceras);
 app.use(cors({ origin: env.corsOrigin }));
-app.use(express.json());
+// Los formularios son pequeños: un cuerpo mayor se rechaza con 413.
+app.use(express.json({ limit: '20kb' }));
 
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+// Estado del servicio y de la conexión a MySQL (503 si la base no responde).
+app.get('/api/health', async (req, res) => {
+  const timestamp = new Date().toISOString();
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok', db: 'ok', timestamp });
+  } catch {
+    res.status(503).json({ status: 'error', db: 'sin conexión', timestamp });
+  }
 });
 
 app.use('/api', routes);
+
+// Si existe el frontend compilado, se sirve desde el mismo dominio (la API queda bajo /api).
+const indexHtml = path.join(env.frontendDist, 'index.html');
+if (fs.existsSync(indexHtml)) {
+  app.use(express.static(env.frontendDist, { index: false, maxAge: '7d' }));
+  // Cualquier otra ruta GET que no sea de la API devuelve la aplicación de Angular.
+  app.get(/^\/(?!api(\/|$)).*/, (req, res) => {
+    res.set('Cache-Control', 'no-cache');
+    res.sendFile(indexHtml);
+  });
+}
 
 app.use(notFound);
 app.use(errorHandler);
