@@ -10,9 +10,11 @@ App web para un taller de bicicletas (proyecto ADSO). Monorepo con `backend/` (E
 npm run dev            # API en http://localhost:3000 (nodemon)
 npm test               # Jest + Supertest, MySQL simulado: no necesita base de datos
 npm run lint           # ESLint 9 (flat config)
-npm run db:schema      # crea la base DB_NAME y las tablas (instalación nueva)
+npm run db:schema      # crea la base DB_NAME y las tablas y marca las migraciones como aplicadas
 npm run db:seed        # datos de ejemplo
-npm run db:migrate -- ../database/migrations/<archivo>.sql
+npm run db:migrate          # aplica las migraciones pendientes (registro en la tabla `migraciones`)
+npm run db:migrate:estado   # lista aplicadas y pendientes
+npm run db:migrate -- --marcar NNN   # registra sin ejecutar (bases migradas a mano)
 
 # Frontend (desde frontend/)
 npm start              # http://localhost:4200

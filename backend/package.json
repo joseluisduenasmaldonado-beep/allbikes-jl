@@ -9,9 +9,10 @@
     "dev": "nodemon src/server.js",
     "test": "jest",
     "lint": "eslint .",
-    "db:schema": "node scripts/run-sql.js ../database/schema.sql --create-db",
+    "db:schema": "node scripts/run-sql.js ../database/schema.sql --create-db && node scripts/migrar.js --marcar-todas",
     "db:seed": "node scripts/run-sql.js ../database/seed.sql",
-    "db:migrate": "node scripts/run-sql.js"
+    "db:migrate": "node scripts/migrar.js",
+    "db:migrate:estado": "node scripts/migrar.js --estado"
   },
   "engines": {
     "node": ">=18"

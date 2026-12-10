@@ -31,7 +31,7 @@ allbikes-jl/
 │   │   ├── utils/
 │   │   ├── app.js           aplicación Express (sin abrir puerto, para pruebas)
 │   │   └── server.js        punto de entrada
-│   ├── scripts/run-sql.js   ejecuta archivos .sql con la configuración de .env
+│   ├── scripts/             run-sql.js (ejecuta un .sql) y migrar.js (migraciones con registro)
 │   └── tests/               pruebas de API y validadores
 ├── frontend/                Angular
 │   └── src/app/
@@ -55,7 +55,7 @@ MySQL conocidos (clave foránea, duplicado…) se traducen a 400/409 y los inter
 ## Instalación
 
 ```bash
-git clone https://github.com/<tu-usuario>/allbikes-jl.git
+git clone https://github.com/joseluisduenasmaldonado-beep/allbikes-jl.git
 cd allbikes-jl
 ```
 
@@ -66,13 +66,24 @@ cd backend
 cp .env.example .env        # en Windows: copy .env.example .env
 # edita .env con tu usuario y contraseña de MySQL
 npm install
-npm run db:schema           # crea la base y las tablas
+npm run db:schema           # crea la base y las tablas (y marca las migraciones como aplicadas)
 npm run db:seed             # (opcional) datos de ejemplo
 npm run dev                 # http://localhost:3000
 ```
 
+### Migraciones
+
+Cada cambio de esquema es un archivo `database/migrations/NNN_descripcion.sql`. El backend anota
+las que ya se aplicaron en la tabla `migraciones`, así que ninguna se ejecuta dos veces:
+
+```bash
+npm run db:migrate:estado            # lista aplicadas y pendientes
+npm run db:migrate                   # aplica las pendientes, en orden (haz un respaldo antes)
+npm run db:migrate -- --marcar 001   # registra una ya aplicada a mano, sin ejecutarla
+```
+
 > ¿Ya tenías la base con la versión anterior (servicios en columna JSON)? En lugar de `db:schema`,
-> haz un respaldo y ejecuta `npm run db:migrate -- ../database/migrations/001_reserva_servicios_y_taller.sql`.
+> haz un respaldo y ejecuta `npm run db:migrate`.
 
 ### 2. Frontend
 
