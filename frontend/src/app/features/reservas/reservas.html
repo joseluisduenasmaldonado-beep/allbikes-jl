@@ -1,0 +1,100 @@
+<form class="reservation-form" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+  <fieldset class="form-group" [attr.aria-invalid]="invalido('services')">
+    <legend>Servicios</legend>
+    <div class="servicios">
+      @for (servicio of servicios; track servicio.nombre) {
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="estaMarcado(servicio.nombre)"
+            (change)="marcarServicio(servicio.nombre, $any($event.target).checked)" />
+          {{ servicio.nombre }}
+        </label>
+      }
+    </div>
+    @if (invalido('services')) {
+      <p class="field-error">Selecciona al menos un servicio.</p>
+    }
+  </fieldset>
+
+  <div class="form-row">
+    <label>
+      Fecha
+      <input type="date" formControlName="date" [min]="fechaMinima" [attr.aria-invalid]="invalido('date')" />
+      @if (invalido('date')) {
+        <span class="field-error">Selecciona una fecha.</span>
+      }
+    </label>
+    <label>
+      Hora (opcional)
+      <input type="time" formControlName="time" />
+    </label>
+  </div>
+
+  <div class="form-row">
+    <label>
+      Nombre
+      <input type="text" formControlName="name" autocomplete="name" maxlength="100" [attr.aria-invalid]="invalido('name')" />
+      @if (invalido('name')) {
+        <span class="field-error">Escribe tu nombre.</span>
+      }
+    </label>
+    <label>
+      Teléfono
+      <input type="tel" formControlName="phone" autocomplete="tel" maxlength="20" [attr.aria-invalid]="invalido('phone')" />
+      @if (invalido('phone')) {
+        <span class="field-error">Escribe tu teléfono.</span>
+      }
+    </label>
+  </div>
+
+  <label>
+    Correo electrónico
+    <input type="email" formControlName="email" autocomplete="email" maxlength="100" [attr.aria-invalid]="invalido('email')" />
+    @if (invalido('email')) {
+      <span class="field-error">Escribe un correo válido.</span>
+    }
+  </label>
+
+  <label>
+    Notas (opcional)
+    <textarea formControlName="notes" rows="3" maxlength="1000"></textarea>
+  </label>
+
+  <div class="actions">
+    <button type="submit" class="btn btn--accent" [disabled]="enviando()">
+      {{ enviando() ? 'Enviando…' : 'Reservar' }}
+    </button>
+    <button type="button" class="btn" (click)="alternarLista()" [attr.aria-expanded]="mostrarLista()">
+      {{ mostrarLista() ? 'Ocultar reservas' : 'Ver reservas' }}
+    </button>
+  </div>
+
+  <p class="form-msg" [class.form-msg--ok]="aviso()?.tipo === 'ok'" [class.form-msg--error]="aviso()?.tipo === 'error'" role="status" aria-live="polite">
+    {{ aviso()?.texto }}
+  </p>
+</form>
+
+@if (mostrarLista()) {
+  <section class="reservas-lista" aria-label="Reservas registradas">
+    @if (errorLista(); as error) {
+      <p class="form-msg form-msg--error">{{ error }}</p>
+    }
+    @for (r of reservas(); track r.id) {
+      <article class="reserva">
+        <strong class="reserva__nombre">{{ r.name }}</strong> — {{ r.date }} {{ r.time ? r.time.slice(0, 5) : '' }}
+        <span class="reserva__estado">{{ r.estado }}</span>
+        <p class="reserva__detalle">{{ r.services.join(', ') }}</p>
+        <p class="reserva__detalle">{{ r.phone }} • {{ r.email }}</p>
+        @if (r.notes) {
+          <p class="reserva__notas">{{ r.notes }}</p>
+        }
+        <button type="button" class="btn" (click)="eliminar(r)">Eliminar</button>
+      </article>
+    } @empty {
+      @if (!errorLista()) {
+        <p class="muted">No hay reservas registradas.</p>
+      }
+    }
+  </section>
+}

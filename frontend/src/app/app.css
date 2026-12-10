@@ -1,0 +1,54 @@
+.section {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+.section--alt {
+  background: #0f0f0f;
+}
+
+.section--tight {
+  padding: 1rem 0;
+}
+
+.section__lead {
+  margin-bottom: 1.5rem;
+}
+
+/* Las tarjetas ahora son <button> (accesibles por teclado): se neutraliza el estilo del navegador. */
+.card--clickable {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+}
+
+.map-frame {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.map-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 12px;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  width: auto;
+  height: auto;
+  clip: auto;
+  padding: 0.5rem 1rem;
+  background: var(--primary);
+  color: #000;
+  z-index: 200;
+}

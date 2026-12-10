@@ -1,0 +1,38 @@
+{
+  "name": "allbikes-backend",
+  "version": "1.0.0",
+  "description": "API backend para All Bikes JL",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "jest",
+    "lint": "eslint .",
+    "db:schema": "node scripts/run-sql.js ../database/schema.sql --create-db",
+    "db:seed": "node scripts/run-sql.js ../database/seed.sql",
+    "db:migrate": "node scripts/run-sql.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mysql2": "^3.9.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "clearMocks": true
+  },
+  "license": "MIT"
+}

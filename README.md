@@ -1,0 +1,131 @@
+# All Bikes JL
+
+Aplicación web para un taller de bicicletas en Santa Rosa de Viterbo (Boyacá):
+página pública con catálogo de servicios, **reserva de citas** y **formulario de contacto**,
+y una API REST para la **gestión del taller** (clientes, bicicletas y órdenes de trabajo).
+
+Proyecto del programa ADSO (Análisis y Desarrollo de Software).
+
+## Tecnologías
+
+| Capa | Tecnología |
+|---|---|
+| Frontend | Angular 22 (standalone, signals, formularios reactivos), TypeScript, Vitest |
+| Backend | Node.js, Express 4, mysql2, Jest + Supertest, ESLint |
+| Base de datos | MySQL 8 |
+| CI | GitHub Actions |
+
+## Estructura
+
+```
+allbikes-jl/
+├── backend/                 API REST (Express)
+│   ├── src/
+│   │   ├── config/          variables de entorno
+│   │   ├── db/              pool de conexiones MySQL
+│   │   ├── routes/          URL → controlador
+│   │   ├── controllers/     capa HTTP: valida la petición y arma la respuesta
+│   │   ├── repositories/    acceso a datos (SQL)
+│   │   ├── validators/      reglas de validación por recurso
+│   │   ├── middlewares/     errores, 404, async
+│   │   ├── utils/
+│   │   ├── app.js           aplicación Express (sin abrir puerto, para pruebas)
+│   │   └── server.js        punto de entrada
+│   ├── scripts/run-sql.js   ejecuta archivos .sql con la configuración de .env
+│   └── tests/               pruebas de API y validadores
+├── frontend/                Angular
+│   └── src/app/
+│       ├── core/            modelos, servicios HTTP y datos compartidos
+│       └── features/        reservas/, contacto/
+└── database/
+    ├── schema.sql           esquema completo (instalación nueva)
+    ├── seed.sql             datos de ejemplo
+    └── migrations/          cambios sobre bases existentes
+```
+
+**Flujo de una petición:** `routes` → `controllers` (validación + HTTP) → `repositories` (SQL) → MySQL.
+Los errores se lanzan como `AppError` y un único middleware los convierte en JSON; los errores de
+MySQL conocidos (clave foránea, duplicado…) se traducen a 400/409 y los internos nunca exponen detalles.
+
+## Requisitos
+
+- Node.js 22 o superior
+- MySQL 8
+
+## Instalación
+
+```bash
+git clone https://github.com/<tu-usuario>/allbikes-jl.git
+cd allbikes-jl
+```
+
+### 1. Backend y base de datos
+
+```bash
+cd backend
+cp .env.example .env        # en Windows: copy .env.example .env
+# edita .env con tu usuario y contraseña de MySQL
+npm install
+npm run db:schema           # crea la base y las tablas
+npm run db:seed             # (opcional) datos de ejemplo
+npm run dev                 # http://localhost:3000
+```
+
+> ¿Ya tenías la base con la versión anterior (servicios en columna JSON)? En lugar de `db:schema`,
+> haz un respaldo y ejecuta `npm run db:migrate -- ../database/migrations/001_reserva_servicios_y_taller.sql`.
+
+### 2. Frontend
+
+```bash
+cd frontend
+npm install
+npm start                   # http://localhost:4200
+```
+
+## Variables de entorno (backend/.env)
+
+| Variable | Descripción | Por defecto |
+|---|---|---|
+| `PORT` | Puerto de la API | `3000` |
+| `CORS_ORIGIN` | Origen permitido (frontend) | `http://localhost:4200` |
+| `DB_HOST` / `DB_PORT` | Servidor MySQL | — / `3306` |
+| `DB_USER` / `DB_PASSWORD` | Credenciales MySQL | — |
+| `DB_NAME` | Nombre de la base | — |
+
+## API
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/health` | Estado del servicio |
+| GET · POST | `/api/reservas` | Listar · crear reserva (con servicios) |
+| PATCH | `/api/reservas/:id/estado` | `pendiente`, `confirmada`, `completada`, `cancelada` |
+| DELETE | `/api/reservas/:id` | Eliminar reserva |
+| GET · POST | `/api/contacto` | Listar · enviar mensaje |
+| GET · POST | `/api/clientes` | Listar · crear |
+| GET · PUT · DELETE | `/api/clientes/:id` | Ver · actualizar · eliminar (409 si tiene bicicletas) |
+| GET · POST | `/api/bicicletas` | Listar (con nombre del cliente) · crear |
+| GET · PUT · DELETE | `/api/bicicletas/:id` | Ver · actualizar · eliminar (409 si tiene órdenes) |
+| GET · POST | `/api/ordenes` | Listar (con bicicleta y cliente) · crear |
+| GET · DELETE | `/api/ordenes/:id` | Ver · eliminar |
+| PATCH | `/api/ordenes/:id/estado` | `recibida`, `en_proceso`, `lista`, `entregada` (registra fecha de entrega) |
+
+Los errores responden `{ "error": "mensaje" }` con el código HTTP correspondiente.
+
+## Pruebas y calidad
+
+```bash
+cd backend  && npm test && npm run lint    # Jest + Supertest (sin base de datos: MySQL se simula)
+cd frontend && npm test && npm run build   # Vitest
+```
+
+GitHub Actions ejecuta ambos en cada push y pull request.
+
+## Pendientes conocidos
+
+- **Autenticación:** las rutas de gestión (listar/eliminar reservas, clientes, órdenes) son públicas.
+  Antes de desplegar hay que protegerlas (p. ej. JWT) y crear un panel de administración.
+- Pantallas de Angular para la gestión del taller (la API ya existe).
+
+## Licencia
+
+[MIT](LICENSE)

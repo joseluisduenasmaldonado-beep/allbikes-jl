@@ -1,0 +1,85 @@
+<a class="sr-only skip-link" href="#contenido">Saltar al contenido</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">ALL BIKES JL</a>
+    <nav class="nav" aria-label="Navegación principal">
+      <ul class="nav__list">
+        <li class="nav__item"><a class="nav__link" href="#inicio">Inicio</a></li>
+        <li class="nav__item"><a class="nav__link" href="#servicios">Servicios</a></li>
+        <li class="nav__item"><a class="nav__link" href="#reservas">Reservas</a></li>
+        <li class="nav__item"><a class="nav__link" href="#contacto">Contacto</a></li>
+        <li class="nav__item"><a class="nav__link" href="#ubicacion">Ubicación</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido" class="site-main">
+  <!-- INICIO -->
+  <section id="inicio" class="hero-image-block" aria-labelledby="hero-title">
+    <div class="hero-image-block__inner">
+      <img src="assets/bicicleta.jpg" alt="Bicicleta en el taller All Bikes JL" class="hero-image-block__img" loading="eager" />
+
+      <div class="hero-image-block__overlay">
+        <h1 id="hero-title" class="hero__title">Bienvenido a ALL BIKES JL</h1>
+        <p class="hero__lead">Ofrecemos servicios profesionales para tu bicicleta.</p>
+      </div>
+
+      <div class="hero-image-block__cta">
+        <a class="btn btn--accent" href="#servicios">Ver servicios</a>
+        <a class="btn" href="#reservas">Reservar ahora</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS -->
+  <section id="servicios" class="container section">
+    <h2>Nuestros servicios</h2>
+    <div class="grid grid--3">
+      @for (servicio of servicios; track servicio.nombre) {
+        <button type="button" class="card card--clickable" (click)="irAReservas(servicio.nombre)">
+          <h3 class="card__title">{{ servicio.nombre }}</h3>
+          <p class="card__text">{{ servicio.descripcion }}</p>
+          <span class="card__cta">Reservar →</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="hero-image-block section--tight">
+    <div class="hero-image-block__inner">
+      <img src="assets/bicicleta2.jpg" alt="Interior del taller All Bikes JL" class="hero-image-block__img" loading="lazy" />
+    </div>
+  </div>
+
+  <!-- RESERVAS -->
+  <section id="reservas" class="container section section--alt">
+    <h2>Haz tu reserva</h2>
+    <p class="muted section__lead">Selecciona los servicios que necesitas y agenda tu cita.</p>
+    <app-reservas />
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto" class="container section">
+    <app-contacto />
+  </section>
+
+  <!-- UBICACIÓN -->
+  <section id="ubicacion" class="container section">
+    <h2>¿Dónde estamos?</h2>
+    <p class="muted section__lead">Visítanos en Santa Rosa de Viterbo, Boyacá.</p>
+    <div class="map-frame">
+      <iframe
+        title="Mapa de All Bikes JL"
+        src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d211.55357707618657!2d-72.98329753254785!3d5.882345946723143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1ses!2sco!4v1780101568650!5m2!1ses!2sco"
+        allowfullscreen
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer container">
+  <p class="footer__text">© ALL BIKES JL {{ anio }}</p>
+</footer>

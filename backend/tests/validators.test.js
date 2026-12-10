@@ -1,0 +1,60 @@
+const { isDate, isTime, isEmail, isPositiveInt, isNonEmptyString } = require('../src/validators/common');
+const { validarReserva } = require('../src/validators/reservas.validator');
+const { validarBicicleta } = require('../src/validators/bicicletas.validator');
+const { validarOrden } = require('../src/validators/ordenes.validator');
+
+describe('validadores comunes', () => {
+  test('isDate acepta solo fechas reales AAAA-MM-DD', () => {
+    expect(isDate('2026-02-28')).toBe(true);
+    expect(isDate('2026-02-30')).toBe(false);
+    expect(isDate('28/02/2026')).toBe(false);
+  });
+
+  test('isTime valida HH:MM de 24 horas', () => {
+    expect(isTime('09:30')).toBe(true);
+    expect(isTime('24:00')).toBe(false);
+  });
+
+  test('isEmail, isPositiveInt e isNonEmptyString', () => {
+    expect(isEmail('ana@correo.com')).toBe(true);
+    expect(isEmail('ana@correo')).toBe(false);
+    expect(isPositiveInt('5')).toBe(true);
+    expect(isPositiveInt('0')).toBe(false);
+    expect(isPositiveInt('abc')).toBe(false);
+    expect(isNonEmptyString('   ')).toBe(false);
+    expect(isNonEmptyString('abc', 2)).toBe(false);
+  });
+});
+
+describe('validarReserva', () => {
+  const base = {
+    name: 'Ana',
+    phone: '3001234567',
+    email: 'ana@correo.com',
+    services: ['Mantenimiento'],
+    date: '2026-12-20',
+  };
+
+  test('acepta una reserva válida', () => {
+    expect(validarReserva(base)).toBeNull();
+  });
+
+  test('exige al menos un servicio', () => {
+    expect(validarReserva({ ...base, services: [] })).toMatch(/servicio/);
+  });
+
+  test('rechaza hora con formato inválido', () => {
+    expect(validarReserva({ ...base, time: '9am' })).toMatch(/hora/);
+  });
+});
+
+describe('validarBicicleta y validarOrden', () => {
+  test('rechaza año fuera de rango', () => {
+    expect(validarBicicleta({ cliente_id: 1, marca: 'Trek', anio: 1900 })).toMatch(/año/);
+  });
+
+  test('rechaza total negativo y estado desconocido', () => {
+    expect(validarOrden({ bicicleta_id: 1, descripcion: 'Frenos', total: -1 })).toMatch(/total/);
+    expect(validarOrden({ bicicleta_id: 1, descripcion: 'Frenos', estado: 'perdida' })).toMatch(/Estado/);
+  });
+});
