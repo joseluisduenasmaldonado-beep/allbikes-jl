@@ -64,9 +64,11 @@ Hecho: reestructuración en monorepo, backend por capas con 23 pruebas, frontend
 - Publicado en GitHub (repo público `allbikes-jl`, rama `main`) con la CI en verde. El correo del repo es el noreply de GitHub (configurado solo en este repo).
 - Base local `allbikes` migrada con la 001 (9-dic-2026). El respaldo previo de `reservas` y `contactos` está en `ADSO/respaldos/` (fuera del repo) y se comprobó restaurándolo en una base temporal.
 - No hay `mysql`/`mysqldump` en el PATH: para respaldos, usar un script Node con `mysql2` y `src/config/env.js`. Ojo: `mysql2` devuelve las columnas JSON como objetos y hay que pasarlas por `JSON.stringify` antes de generar `INSERT`.
+- Diciembre 10: Angular 22.3.3 (0 vulnerabilidades), actions v7, registro de migraciones (la base local tiene la 001 registrada), helmet + CSP, límite de cuerpo, rate limit en formularios, `/api/health` con MySQL y el backend sirviendo el frontend compilado. Probado de extremo a extremo con MySQL en bases temporales.
+- Para pruebas manuales con MySQL: usar una base temporal (`DB_NAME=allbikes_tmp_x`), un puerto libre y comprobar en el log de arranque el nombre de la base antes de enviar escrituras. En Windows, detener el servidor por PID (`Stop-Process`): `kill -INT` desde Git Bash no lo cierra.
 
 ### Pendiente, en orden
 
 1. **Autenticación:** las rutas de gestión y las de listar/eliminar reservas son públicas. Propuesta: tabla `usuarios`, login con bcrypt + JWT y un middleware `requireAuth` en las rutas de gestión. En el frontend, ocultar el botón "Ver reservas" de la página pública.
 2. **Panel de administración en Angular** para clientes, bicicletas y órdenes (la API ya existe), con rutas en `app.routes.ts` y carga diferida.
-3. Mejoras menores: actualizar `actions/checkout` y `actions/setup-node` a v5 en la CI (las v4 usan Node 20, ya obsoleto), paginación en los listados, rate limiting en `POST /reservas` y `POST /contacto`, y elegir dónde desplegar (backend + MySQL y frontend en el mismo dominio bajo `/api`).
+3. Mejoras menores: paginación en los listados y elegir dónde desplegar (backend + MySQL y frontend en el mismo dominio bajo `/api`).
