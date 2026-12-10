@@ -90,8 +90,32 @@ npm run db:migrate -- --marcar 001   # registra una ya aplicada a mano, sin ejec
 ```bash
 cd frontend
 npm install
-npm start                   # http://localhost:4200
+npm start                   # http://localhost:4200 (desarrollo, habla con la API en :3000)
 ```
+
+### 3. Modo producción en local (todo en un solo puerto)
+
+El backend sirve el frontend compilado y la API queda bajo `/api` en el mismo dominio,
+igual que en un despliegue real:
+
+```bash
+cd frontend && npm run build
+cd ../backend && npm start   # http://localhost:3000 (página + API)
+```
+
+Al arrancar, el backend comprueba la conexión a MySQL y, si falla, explica la causa
+(servicio apagado, credenciales, base inexistente, puerto ocupado) en lugar de quedarse a medias.
+
+## Seguridad
+
+- Cabeceras con [helmet](https://helmetjs.github.io/): Content-Security-Policy (solo recursos propios
+  y el mapa de Google), `X-Frame-Options`, `nosniff`, HSTS; no se anuncia `X-Powered-By`.
+- Cuerpos JSON de máximo 20 kB (`413` si se superan).
+- Rate limit en `POST /api/reservas` y `POST /api/contacto`: cada formulario tiene su propio contador
+  por IP (`429` al superarlo).
+- Validación de todos los datos de entrada y SQL solo con placeholders `?`.
+- Los errores 5xx nunca exponen detalles internos.
+- **Pendiente:** autenticación para las rutas de gestión (ver abajo).
 
 ## Variables de entorno (backend/.env)
 
@@ -102,12 +126,15 @@ npm start                   # http://localhost:4200
 | `DB_HOST` / `DB_PORT` | Servidor MySQL | — / `3306` |
 | `DB_USER` / `DB_PASSWORD` | Credenciales MySQL | — |
 | `DB_NAME` | Nombre de la base | — |
+| `TRUST_PROXY` | Proxies inversos delante del backend (para ver la IP real) | `0` |
+| `RATE_LIMIT_FORMULARIOS` | Envíos por IP cada 15 min en cada formulario público | `10` |
+| `FRONTEND_DIST` | Frontend compilado que sirve el backend (relativo a `backend/`) | `../frontend/dist/frontend/browser` |
 
 ## API
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/health` | Estado del servicio |
+| GET | `/api/health` | Estado del servicio y de MySQL (`503` si la base no responde) |
 | GET · POST | `/api/reservas` | Listar · crear reserva (con servicios) |
 | PATCH | `/api/reservas/:id/estado` | `pendiente`, `confirmada`, `completada`, `cancelada` |
 | DELETE | `/api/reservas/:id` | Eliminar reserva |

@@ -33,8 +33,10 @@ La CI (`.github/workflows/ci.yml`) ejecuta exactamente eso con Node 22.
 - **controllers/**: validan (`assertValid(validarX(req.body))`), normalizan (`trim`, `optionalTrim`, `parseId`) y responden. Para errores lanzan `AppError.badRequest/notFound`, nunca `res.status(...)` a mano.
 - **repositories/**: solo SQL con placeholders `?`. Devuelven filas, `insertId` o `boolean` (fila afectada). Las transacciones viven aquí (ver `reservas.repository.create`).
 - **validators/**: funciones puras que devuelven un mensaje de error o `null`. Las comunes están en `common.js`.
+- **middlewares/seguridad.js**: `cabeceras` (helmet + CSP que permite el iframe de Google Maps) y `limitarFormulario()` (fábrica de rate limit: un contador por formulario público). Si el frontend carga un recurso externo nuevo, añadirlo a la CSP.
 - **middlewares/errorHandler.js**: traduce errores MySQL (`ER_ROW_IS_REFERENCED_2` → 409, `ER_NO_REFERENCED_ROW_2` → 400…). En respuestas 5xx nunca expone detalles.
-- `app.js` construye la app sin abrir el puerto (lo usan las pruebas); `server.js` es el punto de entrada.
+- `app.js` construye la app sin abrir el puerto (lo usan las pruebas) y, si existe `frontend/dist`, sirve el frontend con fallback a `index.html`. `server.js` comprueba MySQL antes de abrir el puerto y cierra de forma ordenada.
+- Pruebas: `tests/setup-env.js` fija variables para que no dependan de `.env` ni del frontend compilado y sube el rate limit; `tests/seguridad.test.js` lo baja para probarlo.
 - `config/env.js` carga `.env`. El pool usa `dateStrings: ['DATE']`, así que las fechas llegan como `AAAA-MM-DD`.
 - Formato de error de la API: `{ "error": "mensaje" }`.
 
