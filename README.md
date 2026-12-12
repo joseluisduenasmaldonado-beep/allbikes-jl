@@ -115,19 +115,26 @@ Al arrancar, el backend comprueba la conexión a MySQL y, si falla, explica la c
   por IP (`429` al superarlo).
 - Validación de todos los datos de entrada y SQL solo con placeholders `?`.
 - Los errores 5xx nunca exponen detalles internos.
-- **Pendiente:** autenticación para las rutas de gestión (ver abajo).
+- Las rutas de gestión exigen la clave `ADMIN_TOKEN` (`Authorization: Bearer …`); sin ella configurada, la gestión
+  queda deshabilitada. En la página, "Ver reservas" pide esa clave y la guarda solo en memoria.
+- El servidor escucha solo en `127.0.0.1` salvo que se cambie `HOST`.
+- Dependabot, CodeQL y escaneo de secretos en GitHub. Detalle completo, pendientes y qué hacer ante un incidente:
+  [SECURITY.md](SECURITY.md).
 
 ## Variables de entorno (backend/.env)
 
 | Variable | Descripción | Por defecto |
 |---|---|---|
 | `PORT` | Puerto de la API | `3000` |
+| `ADMIN_TOKEN` | Clave de las rutas de gestión (mínimo 32 caracteres; vacía = gestión deshabilitada) | — |
+| `HOST` | Interfaz donde escucha (`0.0.0.0` = toda la red, solo en un servidor con HTTPS) | `127.0.0.1` |
 | `CORS_ORIGIN` | Origen permitido (frontend) | `http://localhost:4200` |
 | `DB_HOST` / `DB_PORT` | Servidor MySQL | — / `3306` |
 | `DB_USER` / `DB_PASSWORD` | Credenciales MySQL | — |
 | `DB_NAME` | Nombre de la base | — |
 | `TRUST_PROXY` | Proxies inversos delante del backend (para ver la IP real) | `0` |
 | `RATE_LIMIT_FORMULARIOS` | Envíos por IP cada 15 min en cada formulario público | `10` |
+| `RATE_LIMIT_INTENTOS_ADMIN` | Claves incorrectas por IP cada 15 min antes de bloquear | `10` |
 | `FRONTEND_DIST` | Frontend compilado que sirve el backend (relativo a `backend/`) | `../frontend/dist/frontend/browser` |
 
 ## API
@@ -147,6 +154,9 @@ Al arrancar, el backend comprueba la conexión a MySQL y, si falla, explica la c
 | GET · DELETE | `/api/ordenes/:id` | Ver · eliminar |
 | PATCH | `/api/ordenes/:id/estado` | `recibida`, `en_proceso`, `lista`, `entregada` (registra fecha de entrega) |
 
+Son públicas solo `GET /api/health`, `POST /api/reservas` y `POST /api/contacto`. Todas las demás exigen
+`Authorization: Bearer <ADMIN_TOKEN>` (`401` sin clave o con una incorrecta, `503` si el servidor no tiene clave).
+
 Los errores responden `{ "error": "mensaje" }` con el código HTTP correspondiente.
 
 ## Pruebas y calidad
@@ -160,8 +170,8 @@ GitHub Actions ejecuta ambos en cada push y pull request.
 
 ## Pendientes conocidos
 
-- **Autenticación:** las rutas de gestión (listar/eliminar reservas, clientes, órdenes) son públicas.
-  Antes de desplegar hay que protegerlas (p. ej. JWT) y crear un panel de administración.
+- **Usuarios con contraseña:** hoy la gestión se protege con una sola clave compartida (`ADMIN_TOKEN`).
+  Antes de publicar en internet: usuarios con bcrypt + sesiones/JWT y HTTPS (ver [SECURITY.md](SECURITY.md)).
 - Pantallas de Angular para la gestión del taller (la API ya existe).
 
 ## Licencia
