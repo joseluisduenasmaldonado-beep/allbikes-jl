@@ -9,3 +9,5 @@ process.env.DB_NAME ??= 'pruebas';
 process.env.RATE_LIMIT_FORMULARIOS ??= '1000';
 // Que las pruebas no dependan de si el frontend está compilado en esta máquina.
 process.env.FRONTEND_DIST ??= '__sin_frontend__';
+// Clave de administración de pruebas (las rutas de gestión la exigen).
+process.env.ADMIN_TOKEN ??= 'clave-de-pruebas-0123456789abcdefghijk';

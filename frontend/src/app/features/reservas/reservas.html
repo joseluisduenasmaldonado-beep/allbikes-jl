@@ -77,8 +77,22 @@
 
 @if (mostrarLista()) {
   <section class="reservas-lista" aria-label="Reservas registradas">
+    @if (claveAdmin.clave()) {
+      <div class="gestion">
+        <span class="muted">Gestión abierta en esta pestaña.</span>
+        <button type="button" class="btn" (click)="salir()">Cerrar gestión</button>
+      </div>
+    } @else {
+      <form class="clave-admin" (submit)="entrar($event)">
+        <label>
+          Clave de administración
+          <input type="password" [formControl]="claveCtrl" autocomplete="current-password" />
+        </label>
+        <button type="submit" class="btn btn--accent">Entrar</button>
+      </form>
+    }
     @if (errorLista(); as error) {
-      <p class="form-msg form-msg--error">{{ error }}</p>
+      <p class="form-msg form-msg--error" role="alert">{{ error }}</p>
     }
     @for (r of reservas(); track r.id) {
       <article class="reserva">
@@ -92,7 +106,7 @@
         <button type="button" class="btn" (click)="eliminar(r)">Eliminar</button>
       </article>
     } @empty {
-      @if (!errorLista()) {
+      @if (!errorLista() && claveAdmin.clave()) {
         <p class="muted">No hay reservas registradas.</p>
       }
     }
