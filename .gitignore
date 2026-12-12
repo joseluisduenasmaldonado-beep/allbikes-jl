@@ -21,3 +21,6 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Worktrees de Claude Code
+.claude/worktrees/

@@ -10,9 +10,11 @@ App web para un taller de bicicletas (proyecto ADSO). Monorepo con `backend/` (E
 npm run dev            # API en http://localhost:3000 (nodemon)
 npm test               # Jest + Supertest, MySQL simulado: no necesita base de datos
 npm run lint           # ESLint 9 (flat config)
-npm run db:schema      # crea la base DB_NAME y las tablas (instalación nueva)
+npm run db:schema      # crea la base DB_NAME y las tablas y marca las migraciones como aplicadas
 npm run db:seed        # datos de ejemplo
-npm run db:migrate -- ../database/migrations/<archivo>.sql
+npm run db:migrate          # aplica las migraciones pendientes (registro en la tabla `migraciones`)
+npm run db:migrate:estado   # lista aplicadas y pendientes
+npm run db:migrate -- --marcar NNN   # registra sin ejecutar (bases migradas a mano)
 
 # Frontend (desde frontend/)
 npm start              # http://localhost:4200
@@ -31,8 +33,10 @@ La CI (`.github/workflows/ci.yml`) ejecuta exactamente eso con Node 22.
 - **controllers/**: validan (`assertValid(validarX(req.body))`), normalizan (`trim`, `optionalTrim`, `parseId`) y responden. Para errores lanzan `AppError.badRequest/notFound`, nunca `res.status(...)` a mano.
 - **repositories/**: solo SQL con placeholders `?`. Devuelven filas, `insertId` o `boolean` (fila afectada). Las transacciones viven aquí (ver `reservas.repository.create`).
 - **validators/**: funciones puras que devuelven un mensaje de error o `null`. Las comunes están en `common.js`.
+- **middlewares/seguridad.js**: `cabeceras` (helmet + CSP que permite el iframe de Google Maps) y `limitarFormulario()` (fábrica de rate limit: un contador por formulario público). Si el frontend carga un recurso externo nuevo, añadirlo a la CSP.
 - **middlewares/errorHandler.js**: traduce errores MySQL (`ER_ROW_IS_REFERENCED_2` → 409, `ER_NO_REFERENCED_ROW_2` → 400…). En respuestas 5xx nunca expone detalles.
-- `app.js` construye la app sin abrir el puerto (lo usan las pruebas); `server.js` es el punto de entrada.
+- `app.js` construye la app sin abrir el puerto (lo usan las pruebas) y, si existe `frontend/dist`, sirve el frontend con fallback a `index.html`. `server.js` comprueba MySQL antes de abrir el puerto y cierra de forma ordenada.
+- Pruebas: `tests/setup-env.js` fija variables para que no dependan de `.env` ni del frontend compilado y sube el rate limit; `tests/seguridad.test.js` lo baja para probarlo.
 - `config/env.js` carga `.env`. El pool usa `dateStrings: ['DATE']`, así que las fechas llegan como `AAAA-MM-DD`.
 - Formato de error de la API: `{ "error": "mensaje" }`.
 
@@ -57,15 +61,14 @@ La CI (`.github/workflows/ci.yml`) ejecuta exactamente eso con Node 22.
 
 Hecho: reestructuración en monorepo, backend por capas con 23 pruebas, frontend reparado (componentes de Reservas y Contacto) con 7 pruebas, carpeta `database/` con esquema, seed y migración 001, CI, README y licencia MIT.
 
+- Publicado en GitHub (repo público `allbikes-jl`, rama `main`) con la CI en verde. El correo del repo es el noreply de GitHub (configurado solo en este repo).
+- Base local `allbikes` migrada con la 001 (9-dic-2026). El respaldo previo de `reservas` y `contactos` está en `ADSO/respaldos/` (fuera del repo) y se comprobó restaurándolo en una base temporal.
+- No hay `mysql`/`mysqldump` en el PATH: para respaldos, usar un script Node con `mysql2` y `src/config/env.js`. Ojo: `mysql2` devuelve las columnas JSON como objetos y hay que pasarlas por `JSON.stringify` antes de generar `INSERT`.
+- Diciembre 10: Angular 22.3.3 (0 vulnerabilidades), actions v7, registro de migraciones (la base local tiene la 001 registrada), helmet + CSP, límite de cuerpo, rate limit en formularios, `/api/health` con MySQL y el backend sirviendo el frontend compilado. Probado de extremo a extremo con MySQL en bases temporales.
+- Para pruebas manuales con MySQL: usar una base temporal (`DB_NAME=allbikes_tmp_x`), un puerto libre y comprobar en el log de arranque el nombre de la base antes de enviar escrituras. En Windows, detener el servidor por PID (`Stop-Process`): `kill -INT` desde Git Bash no lo cierra.
+
 ### Pendiente, en orden
 
-1. **Subir a GitHub:** el repo local tiene archivos en stage y todavía ningún commit.
-   - Requiere `gh auth login` (lo hace el usuario). GitHub CLI está en `C:\Program Files\GitHub CLI\gh.exe` y puede no estar en el PATH de bash.
-   - Configurar en este repo (`git config user.email`, no `--global`) el correo noreply de GitHub: `<id>+<usuario>@users.noreply.github.com`, que se obtiene con `gh api user`.
-   - Crear el repo público `allbikes-jl` (`gh repo create allbikes-jl --public --source=. --push`) y verificar que la CI pase.
-2. **Migrar la base local:** la base `allbikes` todavía tiene el esquema viejo (`reservas.services` en JSON, sin `estado`), por eso hoy `GET /api/reservas` falla.
-   - La migración `001_reserva_servicios_y_taller.sql` ya se probó en una copia.
-   - Pedir permiso, respaldar `reservas` y `contactos`, y ejecutarla.
-3. **Autenticación:** las rutas de gestión y las de listar/eliminar reservas son públicas. Propuesta: tabla `usuarios`, login con bcrypt + JWT y un middleware `requireAuth` en las rutas de gestión. En el frontend, ocultar el botón "Ver reservas" de la página pública.
-4. **Panel de administración en Angular** para clientes, bicicletas y órdenes (la API ya existe), con rutas en `app.routes.ts` y carga diferida.
-5. Mejoras menores: paginación en los listados, rate limiting en `POST /reservas` y `POST /contacto`, y elegir dónde desplegar (backend + MySQL y frontend en el mismo dominio bajo `/api`).
+1. **Autenticación:** las rutas de gestión y las de listar/eliminar reservas son públicas. Propuesta: tabla `usuarios`, login con bcrypt + JWT y un middleware `requireAuth` en las rutas de gestión. En el frontend, ocultar el botón "Ver reservas" de la página pública.
+2. **Panel de administración en Angular** para clientes, bicicletas y órdenes (la API ya existe), con rutas en `app.routes.ts` y carga diferida.
+3. Mejoras menores: paginación en los listados y elegir dónde desplegar (backend + MySQL y frontend en el mismo dominio bajo `/api`).

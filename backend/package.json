@@ -9,9 +9,10 @@
     "dev": "nodemon src/server.js",
     "test": "jest",
     "lint": "eslint .",
-    "db:schema": "node scripts/run-sql.js ../database/schema.sql --create-db",
+    "db:schema": "node scripts/run-sql.js ../database/schema.sql --create-db && node scripts/migrar.js --marcar-todas",
     "db:seed": "node scripts/run-sql.js ../database/seed.sql",
-    "db:migrate": "node scripts/run-sql.js"
+    "db:migrate": "node scripts/migrar.js",
+    "db:migrate:estado": "node scripts/migrar.js --estado"
   },
   "engines": {
     "node": ">=18"
@@ -20,6 +21,8 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "mysql2": "^3.9.7"
   },
   "devDependencies": {
@@ -32,7 +35,10 @@
   },
   "jest": {
     "testEnvironment": "node",
-    "clearMocks": true
+    "clearMocks": true,
+    "setupFiles": [
+      "<rootDir>/tests/setup-env.js"
+    ]
   },
   "license": "MIT"
 }

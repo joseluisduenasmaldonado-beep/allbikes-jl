@@ -1,10 +1,10 @@
 // Ejecuta un archivo .sql contra la base configurada en .env.
 //   node scripts/run-sql.js <archivo.sql> [--create-db]
 // Con --create-db crea la base DB_NAME si no existe (para instalar el esquema).
+// Para migraciones usa scripts/migrar.js (npm run db:migrate), que lleva el registro.
 const fs = require('node:fs');
 const path = require('node:path');
-const mysql = require('mysql2/promise');
-const { env, assertDbConfig } = require('../src/config/env');
+const { conectar, mysql, env } = require('./lib/conexion');
 
 async function main() {
   const [archivo, ...flags] = process.argv.slice(2);
@@ -12,17 +12,9 @@ async function main() {
     console.error('Uso: node scripts/run-sql.js <archivo.sql> [--create-db]');
     process.exit(1);
   }
-  assertDbConfig();
   const sql = fs.readFileSync(path.resolve(archivo), 'utf8');
 
-  const conn = await mysql.createConnection({
-    host: env.db.host,
-    port: env.db.port,
-    user: env.db.user,
-    password: env.db.password,
-    charset: 'utf8mb4',
-    multipleStatements: true,
-  });
+  const conn = await conectar({ usarBase: false });
   try {
     if (flags.includes('--create-db')) {
       await conn.query(
