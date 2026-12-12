@@ -9,12 +9,19 @@ function entero(valor, porDefecto) {
 
 const env = {
   port: entero(process.env.PORT, 3000),
+  // Interfaz de red donde escucha. 127.0.0.1 = solo este computador; 0.0.0.0 = toda la red
+  // (necesario en un servidor o contenedor, siempre detrás de HTTPS).
+  host: process.env.HOST || '127.0.0.1',
+  // Clave que exigen las rutas de gestión (Authorization: Bearer <clave>). Vacía = gestión deshabilitada.
+  adminToken: process.env.ADMIN_TOKEN || '',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:4200',
   // Número de proxies inversos delante del backend (Nginx, Render…). 0 = conexión directa.
   // Sirve para que el rate limit vea la IP real del cliente.
   trustProxy: entero(process.env.TRUST_PROXY, 0),
   // Peticiones permitidas por IP a los formularios públicos (POST reservas/contacto) cada 15 min.
   rateLimitFormularios: entero(process.env.RATE_LIMIT_FORMULARIOS, 10),
+  // Claves de administración incorrectas permitidas por IP cada 15 min antes de bloquear.
+  rateLimitIntentosAdmin: entero(process.env.RATE_LIMIT_INTENTOS_ADMIN, 10),
   // Frontend compilado (npm run build en frontend/). Si existe, el backend lo sirve en "/".
   frontendDist: path.resolve(
     __dirname,

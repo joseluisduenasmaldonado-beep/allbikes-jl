@@ -1,4 +1,6 @@
-// Cabeceras de seguridad (helmet) y límite de peticiones para los formularios públicos.
+// Cabeceras de seguridad (helmet), límite de peticiones para los formularios públicos
+// y clave de administración para las rutas de gestión.
+const crypto = require('node:crypto');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 const { env } = require('../config/env');
@@ -30,4 +32,43 @@ function limitarFormulario() {
   });
 }
 
-module.exports = { cabeceras, limitarFormulario };
+// --- Rutas de gestión (listar, editar y borrar datos de clientes) ---
+// Medida provisional hasta tener usuarios con contraseña: una sola clave larga y aleatoria
+// (ADMIN_TOKEN en .env) que el panel envía como "Authorization: Bearer <clave>".
+
+// Compara en tiempo constante (los hash igualan la longitud) para no filtrar la clave por tiempos.
+function mismaClave(recibida, esperada) {
+  const a = crypto.createHash('sha256').update(recibida).digest();
+  const b = crypto.createHash('sha256').update(esperada).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+function requerirAdmin(req, res, next) {
+  if (!env.adminToken) {
+    return res.status(503).json({
+      error: 'La gestión está deshabilitada: falta configurar ADMIN_TOKEN en el servidor.',
+    });
+  }
+  const [tipo, clave] = (req.get('authorization') || '').split(' ');
+  if (tipo !== 'Bearer' || !clave || !mismaClave(clave, env.adminToken)) {
+    res.set('WWW-Authenticate', 'Bearer');
+    return res.status(401).json({ error: 'Clave de administración incorrecta o ausente.' });
+  }
+  next();
+}
+
+// Frena a quien intenta adivinar la clave: solo cuentan los intentos rechazados (401).
+const limitarIntentosAdmin = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: env.rateLimitIntentosAdmin,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: (req, res) => res.statusCode !== 401,
+  message: { error: 'Demasiados intentos con una clave incorrecta. Espera 15 minutos.' },
+});
+
+// Se usa delante de cada ruta de gestión: primero el freno, luego la comprobación.
+const soloAdmin = [limitarIntentosAdmin, requerirAdmin];
+
+module.exports = { cabeceras, limitarFormulario, soloAdmin };

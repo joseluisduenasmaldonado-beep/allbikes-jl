@@ -12,7 +12,16 @@ const CAUSAS = {
   ER_BAD_DB_ERROR: 'La base DB_NAME no existe. Créala con: npm run db:schema',
 };
 
+// Una clave corta se adivina: se exige un mínimo razonable antes de abrir el puerto.
+const LARGO_MINIMO_CLAVE = 32;
+
 async function iniciar() {
+  if (env.adminToken && env.adminToken.length < LARGO_MINIMO_CLAVE) {
+    console.error(`✖ ADMIN_TOKEN es demasiado corta (mínimo ${LARGO_MINIMO_CLAVE} caracteres). Genera una con:`);
+    console.error("  node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\"");
+    process.exit(1);
+  }
+
   try {
     await pool.query('SELECT 1');
   } catch (err) {
@@ -20,8 +29,14 @@ async function iniciar() {
     process.exit(1);
   }
 
-  const server = app.listen(env.port, () => {
+  const server = app.listen(env.port, env.host, () => {
     console.log(`Backend corriendo en http://localhost:${env.port} (base "${env.db.name}")`);
+    if (env.host !== '127.0.0.1' && env.host !== 'localhost') {
+      console.log(`Atención: escuchando en ${env.host}; otros equipos de la red pueden conectarse.`);
+    }
+    if (!env.adminToken) {
+      console.log('Gestión deshabilitada: define ADMIN_TOKEN en .env para ver y administrar reservas.');
+    }
     if (fs.existsSync(env.frontendDist)) {
       console.log(`Sirviendo también el frontend compilado en http://localhost:${env.port}`);
     }

@@ -9,6 +9,9 @@ const request = require('supertest');
 const pool = require('../src/db/pool');
 const app = require('../src/app');
 
+// Cabecera que envía el panel de gestión (la clave viene de tests/setup-env.js).
+const ADMIN = { Authorization: `Bearer ${process.env.ADMIN_TOKEN}` };
+
 beforeAll(() => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -36,7 +39,7 @@ describe('general', () => {
 
   test('un error inesperado de la base devuelve 500 sin detalles', async () => {
     pool.query.mockRejectedValueOnce(new Error('conexión perdida'));
-    const res = await request(app).get('/api/clientes');
+    const res = await request(app).get('/api/clientes').set(ADMIN);
     expect(res.status).toBe(500);
     expect(res.body.error).toBe('Error interno del servidor');
   });
@@ -60,7 +63,7 @@ describe('/api/reservas', () => {
         { reserva_id: 1, servicio: 'Cambios' },
       ]]);
 
-    const res = await request(app).get('/api/reservas');
+    const res = await request(app).get('/api/reservas').set(ADMIN);
     expect(res.status).toBe(200);
     expect(res.body[0].services).toEqual(['Frenos', 'Cambios']);
     expect(res.body[1].services).toEqual([]);
@@ -108,16 +111,16 @@ describe('/api/reservas', () => {
   });
 
   test('PATCH estado: 400 si el estado no existe, 404 si la reserva no existe', async () => {
-    let res = await request(app).patch('/api/reservas/1/estado').send({ estado: 'perdida' });
+    let res = await request(app).patch('/api/reservas/1/estado').set(ADMIN).send({ estado: 'perdida' });
     expect(res.status).toBe(400);
 
     pool.query.mockResolvedValueOnce([{ affectedRows: 0 }]);
-    res = await request(app).patch('/api/reservas/99/estado').send({ estado: 'confirmada' });
+    res = await request(app).patch('/api/reservas/99/estado').set(ADMIN).send({ estado: 'confirmada' });
     expect(res.status).toBe(404);
   });
 
   test('DELETE con id no numérico devuelve 400', async () => {
-    const res = await request(app).delete('/api/reservas/abc');
+    const res = await request(app).delete('/api/reservas/abc').set(ADMIN);
     expect(res.status).toBe(400);
   });
 });
@@ -136,14 +139,14 @@ describe('/api/contacto', () => {
 describe('/api/clientes', () => {
   test('GET /:id devuelve 404 si no existe', async () => {
     pool.query.mockResolvedValueOnce([[]]);
-    const res = await request(app).get('/api/clientes/5');
+    const res = await request(app).get('/api/clientes/5').set(ADMIN);
     expect(res.status).toBe(404);
   });
 
   test('DELETE con bicicletas asociadas devuelve 409', async () => {
     const err = Object.assign(new Error('fk'), { code: 'ER_ROW_IS_REFERENCED_2' });
     pool.query.mockRejectedValueOnce(err);
-    const res = await request(app).delete('/api/clientes/1');
+    const res = await request(app).delete('/api/clientes/1').set(ADMIN);
     expect(res.status).toBe(409);
   });
 });
@@ -152,14 +155,14 @@ describe('/api/bicicletas y /api/ordenes', () => {
   test('POST bicicleta con cliente inexistente devuelve 400', async () => {
     const err = Object.assign(new Error('fk'), { code: 'ER_NO_REFERENCED_ROW_2' });
     pool.query.mockRejectedValueOnce(err);
-    const res = await request(app).post('/api/bicicletas').send({ cliente_id: 99, marca: 'Trek' });
+    const res = await request(app).post('/api/bicicletas').set(ADMIN).send({ cliente_id: 99, marca: 'Trek' });
     expect(res.status).toBe(400);
   });
 
   test('POST orden usa estado y total por defecto', async () => {
     pool.query.mockResolvedValueOnce([{ insertId: 4 }]);
     const res = await request(app)
-      .post('/api/ordenes')
+      .post('/api/ordenes').set(ADMIN)
       .send({ bicicleta_id: 1, descripcion: 'Ajuste de frenos' });
     expect(res.status).toBe(201);
     expect(pool.query.mock.calls[0][1]).toEqual([1, 'Ajuste de frenos', 'recibida', 0]);

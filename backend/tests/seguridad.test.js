@@ -9,12 +9,16 @@ fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><title>All Bikes
 fs.writeFileSync(path.join(dist, 'main.js'), 'console.log(1)');
 process.env.FRONTEND_DIST = dist;
 process.env.RATE_LIMIT_FORMULARIOS = '2';
+// Las 12 claves incorrectas de las pruebas de 401 no deben agotar el freno antes de probarlo.
+process.env.RATE_LIMIT_INTENTOS_ADMIN = '15';
 
 jest.mock('../src/db/pool', () => ({ query: jest.fn(), getConnection: jest.fn() }));
 
 const request = require('supertest');
 const pool = require('../src/db/pool');
 const app = require('../src/app');
+
+const ADMIN = { Authorization: `Bearer ${process.env.ADMIN_TOKEN}` };
 
 afterAll(() => fs.rmSync(dist, { recursive: true, force: true }));
 
@@ -58,7 +62,7 @@ describe('límites', () => {
 
   test('el límite no afecta a las lecturas', async () => {
     pool.query.mockResolvedValueOnce([[]]);
-    const res = await request(app).get('/api/contacto');
+    const res = await request(app).get('/api/contacto').set(ADMIN);
     expect(res.status).toBe(200);
   });
 });
@@ -100,5 +104,78 @@ describe('frontend compilado', () => {
       expect(res.status).toBe(404);
       expect(res.body.error).toBeDefined();
     }
+  });
+});
+
+describe('clave de administración', () => {
+  const rutasDeGestion = [
+    ['get', '/api/reservas'],
+    ['patch', '/api/reservas/1/estado'],
+    ['delete', '/api/reservas/1'],
+    ['get', '/api/contacto'],
+    ['get', '/api/clientes'],
+    ['post', '/api/clientes'],
+    ['put', '/api/bicicletas/1'],
+    ['delete', '/api/ordenes/1'],
+  ];
+
+  test.each(rutasDeGestion)('%s %s sin clave devuelve 401 sin tocar la base', async (metodo, ruta) => {
+    const res = await request(app)[metodo](ruta);
+    expect(res.status).toBe(401);
+    expect(res.headers['www-authenticate']).toBe('Bearer');
+    expect(pool.query).not.toHaveBeenCalled();
+    expect(pool.getConnection).not.toHaveBeenCalled();
+  });
+
+  test('con la clave correcta deja pasar', async () => {
+    pool.query.mockResolvedValueOnce([[]]);
+    const res = await request(app).get('/api/clientes').set(ADMIN);
+    expect(res.status).toBe(200);
+  });
+
+  test('una clave parecida, de otro largo o con otro esquema se rechaza', async () => {
+    const clave = process.env.ADMIN_TOKEN;
+    for (const cabecera of [`Bearer ${clave}x`, `Bearer ${clave.slice(0, -1)}`, `Basic ${clave}`, 'Bearer']) {
+      const res = await request(app).get('/api/clientes').set('Authorization', cabecera);
+      expect(res.status).toBe(401);
+    }
+  });
+
+  test('enviar reservas y mensajes sigue siendo libre', async () => {
+    const res = await request(app).post('/api/contacto').send({ name: '' });
+    expect(res.status).toBe(400); // pasa la clave; lo frena la validación
+  });
+
+  test('al superar el máximo de claves incorrectas bloquea con 429, incluso a la clave correcta', async () => {
+    // Las pruebas anteriores ya sumaron 12 intentos fallidos; con 4 más se supera el máximo (15).
+    let ultimo;
+    for (let i = 0; i < 4; i += 1) {
+      ultimo = await request(app).get('/api/clientes').set('Authorization', 'Bearer adivinando');
+    }
+    expect(ultimo.status).toBe(429);
+    expect(ultimo.body.error).toMatch(/Demasiados intentos/);
+    const res = await request(app).get('/api/clientes').set(ADMIN);
+    expect(res.status).toBe(429);
+  });
+});
+
+describe('sin ADMIN_TOKEN configurado', () => {
+  test('la gestión queda deshabilitada (503) y lo público sigue funcionando', async () => {
+    let appSinClave;
+    let poolAislado;
+    jest.isolateModules(() => {
+      const anterior = process.env.ADMIN_TOKEN;
+      process.env.ADMIN_TOKEN = '';
+      appSinClave = require('../src/app');
+      poolAislado = require('../src/db/pool');
+      process.env.ADMIN_TOKEN = anterior;
+    });
+    let res = await request(appSinClave).get('/api/reservas').set(ADMIN);
+    expect(res.status).toBe(503);
+    expect(res.body.error).toMatch(/ADMIN_TOKEN/);
+
+    poolAislado.query.mockResolvedValueOnce([[{ 1: 1 }]]);
+    res = await request(appSinClave).get('/api/health');
+    expect(res.status).toBe(200);
   });
 });
