@@ -41,6 +41,12 @@ bicicletas y órdenes). Las medidas están pensadas para que esos datos no quede
 - La CI corre con permisos de solo lectura y falla si hay vulnerabilidades altas en dependencias de producción (`npm audit`).
 - Commits con el correo *noreply* de GitHub para no publicar el correo personal.
 
+## Alertas aceptadas por ahora
+
+- **glob y minimatch (severidad media, 12-dic-2026):** llegan por Jest y nodemon, que solo se usan en desarrollo;
+  no viajan al servidor ni procesan datos de usuarios. Las últimas versiones de Jest y nodemon aún no traen
+  la corrección y forzarla rompe Jest. Dependabot abrirá el PR cuando exista; revisar en **Security → Dependabot**.
+
 ## Pendiente antes de publicar en internet
 
 1. **Usuarios con contraseña** (tabla `usuarios`, bcrypt, sesiones o JWT con expiración) en lugar de una
