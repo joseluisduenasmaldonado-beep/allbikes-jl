@@ -32,6 +32,16 @@ function limitarFormulario() {
   });
 }
 
+// /api/health consulta MySQL en cada llamada: sin freno, alguien podría saturar la base
+// pidiéndolo en bucle. Un monitor normal pregunta una vez por minuto o menos.
+const limitarHealth = rateLimit({
+  windowMs: 60 * 1000,
+  limit: env.rateLimitHealth,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { status: 'error', error: 'Demasiadas consultas de estado. Intenta en un minuto.' },
+});
+
 // --- Rutas de gestión (listar, editar y borrar datos de clientes) ---
 // Medida provisional hasta tener usuarios con contraseña: una sola clave larga y aleatoria
 // (ADMIN_TOKEN en .env) que el panel envía como "Authorization: Bearer <clave>".
@@ -71,4 +81,4 @@ const limitarIntentosAdmin = rateLimit({
 // Se usa delante de cada ruta de gestión: primero el freno, luego la comprobación.
 const soloAdmin = [limitarIntentosAdmin, requerirAdmin];
 
-module.exports = { cabeceras, limitarFormulario, soloAdmin };
+module.exports = { cabeceras, limitarFormulario, limitarHealth, soloAdmin };

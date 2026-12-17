@@ -6,7 +6,7 @@ const cors = require('cors');
 const { env } = require('./config/env');
 const pool = require('./db/pool');
 const routes = require('./routes');
-const { cabeceras } = require('./middlewares/seguridad');
+const { cabeceras, limitarHealth } = require('./middlewares/seguridad');
 const notFound = require('./middlewares/notFound');
 const errorHandler = require('./middlewares/errorHandler');
 
@@ -18,8 +18,8 @@ app.use(cors({ origin: env.corsOrigin }));
 // Los formularios son pequeños: un cuerpo mayor se rechaza con 413.
 app.use(express.json({ limit: '20kb' }));
 
-// Estado del servicio y de la conexión a MySQL (503 si la base no responde).
-app.get('/api/health', async (req, res) => {
+// Estado del servicio y de la conexión a MySQL (503 si la base no responde, 429 si se abusa).
+app.get('/api/health', limitarHealth, async (req, res) => {
   const timestamp = new Date().toISOString();
   try {
     await pool.query('SELECT 1');

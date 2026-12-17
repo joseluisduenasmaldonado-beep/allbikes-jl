@@ -135,6 +135,7 @@ Al arrancar, el backend comprueba la conexión a MySQL y, si falla, explica la c
 | `TRUST_PROXY` | Proxies inversos delante del backend (para ver la IP real) | `0` |
 | `RATE_LIMIT_FORMULARIOS` | Envíos por IP cada 15 min en cada formulario público | `10` |
 | `RATE_LIMIT_INTENTOS_ADMIN` | Claves incorrectas por IP cada 15 min antes de bloquear | `10` |
+| `RATE_LIMIT_HEALTH` | Consultas a `/api/health` por IP cada minuto | `60` |
 | `FRONTEND_DIST` | Frontend compilado que sirve el backend (relativo a `backend/`) | `../frontend/dist/frontend/browser` |
 
 ## API
