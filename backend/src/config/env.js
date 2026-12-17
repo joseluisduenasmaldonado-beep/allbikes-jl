@@ -1,6 +1,7 @@
 // Configuración centralizada. Carga .env una sola vez y expone valores tipados.
 const path = require('node:path');
-require('dotenv').config();
+// quiet: dotenv 17+ anuncia en consola cada vez que carga el archivo.
+require('dotenv').config({ quiet: true });
 
 function entero(valor, porDefecto) {
   const n = Number(valor);
