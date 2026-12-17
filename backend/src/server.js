@@ -12,13 +12,35 @@ const CAUSAS = {
   ER_BAD_DB_ERROR: 'La base DB_NAME no existe. Créala con: npm run db:schema',
 };
 
-// Una clave corta se adivina: se exige un mínimo razonable antes de abrir el puerto.
-const LARGO_MINIMO_CLAVE = 32;
+// Un secreto corto se adivina y con él se podrían fabricar sesiones: se exige un mínimo.
+const LARGO_MINIMO_SECRETO = 32;
+const COMANDO_SECRETO = "  node -e \"console.log(require('crypto').randomBytes(48).toString('base64url'))\"";
+
+// Avisa de lo que falta para poder entrar al panel (no impide arrancar la página pública).
+async function revisarPanel() {
+  if (process.env.ADMIN_TOKEN) {
+    console.log('Aviso: ADMIN_TOKEN ya no se usa (ahora hay usuarios con contraseña). Puedes borrarla de .env.');
+  }
+  if (!env.jwtSecret) {
+    console.log('Gestión deshabilitada: define JWT_SECRET en .env. Genera uno con:');
+    console.log(COMANDO_SECRETO);
+    return;
+  }
+  try {
+    const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM usuarios WHERE activo = 1');
+    if (total === 0) {
+      console.log('No hay usuarios activos para el panel. Crea uno con: npm run usuarios -- crear');
+    }
+  } catch (err) {
+    if (err.code !== 'ER_NO_SUCH_TABLE') throw err;
+    console.log('Falta la tabla de usuarios: aplica la migración con npm run db:migrate');
+  }
+}
 
 async function iniciar() {
-  if (env.adminToken && env.adminToken.length < LARGO_MINIMO_CLAVE) {
-    console.error(`✖ ADMIN_TOKEN es demasiado corta (mínimo ${LARGO_MINIMO_CLAVE} caracteres). Genera una con:`);
-    console.error("  node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\"");
+  if (env.jwtSecret && env.jwtSecret.length < LARGO_MINIMO_SECRETO) {
+    console.error(`✖ JWT_SECRET es demasiado corto (mínimo ${LARGO_MINIMO_SECRETO} caracteres). Genera uno con:`);
+    console.error(COMANDO_SECRETO);
     process.exit(1);
   }
 
@@ -28,17 +50,16 @@ async function iniciar() {
     console.error(`✖ No se pudo conectar a MySQL: ${CAUSAS[err.code] || err.code || err.message}`);
     process.exit(1);
   }
+  await revisarPanel();
 
   const server = app.listen(env.port, env.host, () => {
     console.log(`Backend corriendo en http://localhost:${env.port} (base "${env.db.name}")`);
     if (env.host !== '127.0.0.1' && env.host !== 'localhost') {
       console.log(`Atención: escuchando en ${env.host}; otros equipos de la red pueden conectarse.`);
     }
-    if (!env.adminToken) {
-      console.log('Gestión deshabilitada: define ADMIN_TOKEN en .env para ver y administrar reservas.');
-    }
     if (fs.existsSync(env.frontendDist)) {
       console.log(`Sirviendo también el frontend compilado en http://localhost:${env.port}`);
+      console.log(`Panel de administración: http://localhost:${env.port}/admin`);
     }
   });
 

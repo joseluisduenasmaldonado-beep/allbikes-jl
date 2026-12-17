@@ -12,17 +12,20 @@
     "db:schema": "node scripts/run-sql.js ../database/schema.sql --create-db && node scripts/migrar.js --marcar-todas",
     "db:seed": "node scripts/run-sql.js ../database/seed.sql",
     "db:migrate": "node scripts/migrar.js",
-    "db:migrate:estado": "node scripts/migrar.js --estado"
+    "db:migrate:estado": "node scripts/migrar.js --estado",
+    "usuarios": "node scripts/usuarios.js"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.27.0"
   },
   "devDependencies": {

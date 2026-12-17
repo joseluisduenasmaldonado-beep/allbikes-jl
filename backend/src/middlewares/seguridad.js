@@ -1,9 +1,10 @@
-// Cabeceras de seguridad (helmet), límite de peticiones para los formularios públicos
-// y clave de administración para las rutas de gestión.
-const crypto = require('node:crypto');
+// Cabeceras de seguridad (helmet), límites de peticiones y sesión obligatoria
+// para las rutas de gestión.
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 const { env } = require('../config/env');
+const usuarios = require('../repositories/usuarios.repository');
+const { leerSesion } = require('../utils/sesion');
 
 // Content-Security-Policy pensada para el frontend de Angular que sirve este mismo backend:
 // solo recursos propios, más el iframe del mapa de Google en la sección de ubicación.
@@ -42,43 +43,59 @@ const limitarHealth = rateLimit({
   message: { status: 'error', error: 'Demasiadas consultas de estado. Intenta en un minuto.' },
 });
 
-// --- Rutas de gestión (listar, editar y borrar datos de clientes) ---
-// Medida provisional hasta tener usuarios con contraseña: una sola clave larga y aleatoria
-// (ADMIN_TOKEN en .env) que el panel envía como "Authorization: Bearer <clave>".
+// --- Panel de administración: sesión de usuario (JWT) ---
+// El panel envía "Authorization: Bearer <token>" con el token que entrega POST /api/auth/login.
 
-// Compara en tiempo constante (los hash igualan la longitud) para no filtrar la clave por tiempos.
-function mismaClave(recibida, esperada) {
-  const a = crypto.createHash('sha256').update(recibida).digest();
-  const b = crypto.createHash('sha256').update(esperada).digest();
-  return crypto.timingSafeEqual(a, b);
-}
-
-function requerirAdmin(req, res, next) {
-  if (!env.adminToken) {
+// Sin JWT_SECRET no se pueden firmar ni comprobar sesiones: la gestión queda cerrada (503).
+function exigirConfiguracion(req, res, next) {
+  if (!env.jwtSecret) {
     return res.status(503).json({
-      error: 'La gestión está deshabilitada: falta configurar ADMIN_TOKEN en el servidor.',
+      error: 'La gestión está deshabilitada: falta configurar JWT_SECRET en el servidor.',
     });
-  }
-  const [tipo, clave] = (req.get('authorization') || '').split(' ');
-  if (tipo !== 'Bearer' || !clave || !mismaClave(clave, env.adminToken)) {
-    res.set('WWW-Authenticate', 'Bearer');
-    return res.status(401).json({ error: 'Clave de administración incorrecta o ausente.' });
   }
   next();
 }
 
-// Frena a quien intenta adivinar la clave: solo cuentan los intentos rechazados (401).
-const limitarIntentosAdmin = rateLimit({
+function noAutorizado(res, mensaje) {
+  res.set('WWW-Authenticate', 'Bearer');
+  return res.status(401).json({ error: mensaje });
+}
+
+// Comprueba el token y, en la base, que el usuario siga activo y no haya cambiado su contraseña
+// (sesion_version): así cerrar sesiones o desactivar a alguien surte efecto de inmediato.
+async function requerirSesion(req, res, next) {
+  const [tipo, token] = (req.get('authorization') || '').split(' ');
+  const sesion = tipo === 'Bearer' && token ? leerSesion(token) : null;
+  if (!sesion) return noAutorizado(res, 'Inicia sesión para continuar.');
+  try {
+    const usuario = await usuarios.findParaSesion(sesion.id);
+    if (!usuario || !usuario.activo || usuario.sesion_version !== sesion.version) {
+      return noAutorizado(res, 'Tu sesión terminó. Vuelve a iniciar sesión.');
+    }
+    req.usuario = {
+      id: usuario.id,
+      nombre: usuario.nombre,
+      email: usuario.email,
+      sesion_version: usuario.sesion_version,
+    };
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Frena a quien prueba contraseñas o tokens: solo cuentan los intentos rechazados (401).
+const limitarIntentos = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: env.rateLimitIntentosAdmin,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   skipSuccessfulRequests: true,
   requestWasSuccessful: (req, res) => res.statusCode !== 401,
-  message: { error: 'Demasiados intentos con una clave incorrecta. Espera 15 minutos.' },
+  message: { error: 'Demasiados intentos fallidos. Espera 15 minutos.' },
 });
 
-// Se usa delante de cada ruta de gestión: primero el freno, luego la comprobación.
-const soloAdmin = [limitarIntentosAdmin, requerirAdmin];
+// Se usa delante de cada ruta de gestión: configuración, freno y sesión.
+const soloAdmin = [exigirConfiguracion, limitarIntentos, requerirSesion];
 
-module.exports = { cabeceras, limitarFormulario, limitarHealth, soloAdmin };
+module.exports = { cabeceras, limitarFormulario, limitarHealth, exigirConfiguracion, limitarIntentos, soloAdmin };

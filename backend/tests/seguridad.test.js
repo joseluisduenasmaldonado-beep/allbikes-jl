@@ -12,17 +12,25 @@ fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><title>All Bikes
 fs.writeFileSync(path.join(dist, 'main.js'), 'console.log(1)');
 process.env.FRONTEND_DIST = dist;
 process.env.RATE_LIMIT_FORMULARIOS = '2';
-// Las 12 claves incorrectas de las pruebas de 401 no deben agotar el freno antes de probarlo.
+// Los 12 intentos sin sesión válida de las pruebas de 401 no deben agotar el freno antes de probarlo.
 process.env.RATE_LIMIT_INTENTOS_ADMIN = '15';
 process.env.RATE_LIMIT_HEALTH = '5';
 
 jest.mock('../src/db/pool', () => ({ query: jest.fn(), getConnection: jest.fn() }));
+jest.mock('../src/repositories/usuarios.repository');
 
+const jwt = require('jsonwebtoken');
 const request = require('supertest');
 const pool = require('../src/db/pool');
+const usuarios = require('../src/repositories/usuarios.repository');
 const app = require('../src/app');
+const { USUARIO, cabeceraAdmin } = require('./helpers/sesion');
 
-const ADMIN = { Authorization: `Bearer ${process.env.ADMIN_TOKEN}` };
+const ADMIN = cabeceraAdmin();
+
+beforeEach(() => {
+  usuarios.findParaSesion.mockResolvedValue(USUARIO);
+});
 
 afterAll(() => fs.rmSync(dist, { recursive: true, force: true }));
 
@@ -123,7 +131,7 @@ describe('frontend compilado', () => {
   });
 });
 
-describe('clave de administración', () => {
+describe('sesión del panel', () => {
   const rutasDeGestion = [
     ['get', '/api/reservas'],
     ['patch', '/api/reservas/1/estado'],
@@ -135,37 +143,50 @@ describe('clave de administración', () => {
     ['delete', '/api/ordenes/1'],
   ];
 
-  test.each(rutasDeGestion)('%s %s sin clave devuelve 401 sin tocar la base', async (metodo, ruta) => {
+  test.each(rutasDeGestion)('%s %s sin sesión devuelve 401 sin tocar la base', async (metodo, ruta) => {
     const res = await request(app)[metodo](ruta);
     expect(res.status).toBe(401);
     expect(res.headers['www-authenticate']).toBe('Bearer');
     expect(pool.query).not.toHaveBeenCalled();
     expect(pool.getConnection).not.toHaveBeenCalled();
+    expect(usuarios.findParaSesion).not.toHaveBeenCalled();
   });
 
-  test('con la clave correcta deja pasar', async () => {
+  test('con una sesión válida deja pasar', async () => {
     pool.query.mockResolvedValueOnce([[]]);
     const res = await request(app).get('/api/clientes').set(ADMIN);
     expect(res.status).toBe(200);
+    expect(usuarios.findParaSesion).toHaveBeenCalledWith(USUARIO.id);
   });
 
-  test('una clave parecida, de otro largo o con otro esquema se rechaza', async () => {
-    const clave = process.env.ADMIN_TOKEN;
-    for (const cabecera of [`Bearer ${clave}x`, `Bearer ${clave.slice(0, -1)}`, `Basic ${clave}`, 'Bearer']) {
+  test('tokens alterados, firmados con otro secreto, sin firma o caducados se rechazan', async () => {
+    const token = ADMIN.Authorization.split(' ')[1];
+    const secreto = process.env.JWT_SECRET;
+    const opciones = { subject: '1', issuer: 'allbikes-jl' };
+    const malos = [
+      `Bearer ${token}x`,
+      `Basic ${token}`,
+      'Bearer',
+      `Bearer ${jwt.sign({ v: 0 }, 'otro-secreto-de-al-menos-32-caracteres!!', opciones)}`,
+      `Bearer ${jwt.sign({ v: 0 }, null, { ...opciones, algorithm: 'none' })}`,
+      `Bearer ${jwt.sign({ v: 0, exp: Math.floor(Date.now() / 1000) - 10 }, secreto, opciones)}`,
+    ];
+    for (const cabecera of malos) {
       const res = await request(app).get('/api/clientes').set('Authorization', cabecera);
       expect(res.status).toBe(401);
     }
+    expect(pool.query).not.toHaveBeenCalled();
   });
 
   test('enviar reservas y mensajes sigue siendo libre', async () => {
     const res = await request(app).post('/api/contacto').send({ name: '' });
-    expect(res.status).toBe(400); // pasa la clave; lo frena la validación
+    expect(res.status).toBe(400); // no pide sesión; lo frena la validación
   });
 
-  test('al superar el máximo de claves incorrectas bloquea con 429, incluso a la clave correcta', async () => {
-    // Las pruebas anteriores ya sumaron 12 intentos fallidos; con 4 más se supera el máximo (15).
+  test('al superar el máximo de intentos fallidos bloquea con 429, incluso con sesión válida', async () => {
+    // Las pruebas anteriores ya sumaron 14 intentos fallidos; con 2 más se supera el máximo (15).
     let ultimo;
-    for (let i = 0; i < 4; i += 1) {
+    for (let i = 0; i < 2; i += 1) {
       ultimo = await request(app).get('/api/clientes').set('Authorization', 'Bearer adivinando');
     }
     expect(ultimo.status).toBe(429);
@@ -175,23 +196,25 @@ describe('clave de administración', () => {
   });
 });
 
-describe('sin ADMIN_TOKEN configurado', () => {
-  test('la gestión queda deshabilitada (503) y lo público sigue funcionando', async () => {
-    let appSinClave;
+describe('sin JWT_SECRET configurado', () => {
+  test('la gestión y el login quedan deshabilitados (503) y lo público sigue funcionando', async () => {
+    let appSinSecreto;
     let poolAislado;
     jest.isolateModules(() => {
-      const anterior = process.env.ADMIN_TOKEN;
-      process.env.ADMIN_TOKEN = '';
-      appSinClave = require('../src/app');
+      const anterior = process.env.JWT_SECRET;
+      process.env.JWT_SECRET = '';
+      appSinSecreto = require('../src/app');
       poolAislado = require('../src/db/pool');
-      process.env.ADMIN_TOKEN = anterior;
+      process.env.JWT_SECRET = anterior;
     });
-    let res = await request(appSinClave).get('/api/reservas').set(ADMIN);
+    let res = await request(appSinSecreto).get('/api/reservas').set(ADMIN);
     expect(res.status).toBe(503);
-    expect(res.body.error).toMatch(/ADMIN_TOKEN/);
+    expect(res.body.error).toMatch(/JWT_SECRET/);
+    res = await request(appSinSecreto).post('/api/auth/login').send({ email: 'a@b.co', password: 'x' });
+    expect(res.status).toBe(503);
 
     poolAislado.query.mockResolvedValueOnce([[{ 1: 1 }]]);
-    res = await request(appSinClave).get('/api/health');
+    res = await request(appSinSecreto).get('/api/health');
     expect(res.status).toBe(200);
   });
 });
