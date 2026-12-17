@@ -43,9 +43,16 @@ bicicletas y órdenes). Las medidas están pensadas para que esos datos no quede
 
 ## Alertas aceptadas por ahora
 
-- **glob y minimatch (severidad media, 12-dic-2026):** llegan por Jest y nodemon, que solo se usan en desarrollo;
-  no viajan al servidor ni procesan datos de usuarios. Las últimas versiones de Jest y nodemon aún no traen
-  la corrección y forzarla rompe Jest. Dependabot abrirá el PR cuando exista; revisar en **Security → Dependabot**.
+Ninguna. Las de **glob y minimatch** (media, 12-dic-2026), que llegaban por Jest y nodemon, se cerraron el
+17-dic-2026 subiendo a Jest 30 y forzando las versiones corregidas con `overrides` en `backend/package.json`
+(`glob ^14.0.6`, `minimatch ^11.0.8`). Cuando Jest y nodemon las traigan por sí mismos, esos `overrides`
+se pueden quitar: comprobar con `npm ls glob minimatch` y `npm audit`.
+
+### Actualizaciones que Dependabot no propone
+
+- **TypeScript:** solo la versión que admite Angular (Angular 22 exige `>=6.0 <6.1`). Se sube con `ng update`.
+- **@types/node:** sigue a la versión de Node de la CI (22), no a la última, para no usar funciones que el
+  servidor aún no tiene.
 
 ## Pendiente antes de publicar en internet
 

@@ -11,7 +11,7 @@ Proyecto del programa ADSO (Análisis y Desarrollo de Software).
 | Capa | Tecnología |
 |---|---|
 | Frontend | Angular 22 (standalone, signals, formularios reactivos), TypeScript, Vitest |
-| Backend | Node.js, Express 4, mysql2, Jest + Supertest, ESLint |
+| Backend | Node.js, Express 5, mysql2, Jest + Supertest, ESLint |
 | Base de datos | MySQL 8 |
 | CI | GitHub Actions |
 
