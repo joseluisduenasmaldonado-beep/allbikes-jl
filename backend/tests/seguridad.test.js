@@ -11,6 +11,7 @@ process.env.FRONTEND_DIST = dist;
 process.env.RATE_LIMIT_FORMULARIOS = '2';
 // Las 12 claves incorrectas de las pruebas de 401 no deben agotar el freno antes de probarlo.
 process.env.RATE_LIMIT_INTENTOS_ADMIN = '15';
+process.env.RATE_LIMIT_HEALTH = '5';
 
 jest.mock('../src/db/pool', () => ({ query: jest.fn(), getConnection: jest.fn() }));
 
@@ -81,6 +82,18 @@ describe('/api/health', () => {
     expect(res.status).toBe(503);
     expect(res.body).toMatchObject({ status: 'error', db: 'sin conexión' });
     expect(JSON.stringify(res.body)).not.toMatch(/denied/i);
+  });
+
+  test('frena las consultas en bucle con 429 sin preguntar a MySQL', async () => {
+    pool.query.mockResolvedValue([[{ 1: 1 }]]);
+    let res;
+    for (let i = 0; i < 6 && res?.status !== 429; i++) res = await request(app).get('/api/health');
+    expect(res.status).toBe(429);
+    const llamadas = pool.query.mock.calls.length;
+    res = await request(app).get('/api/health');
+    expect(res.status).toBe(429);
+    expect(pool.query.mock.calls.length).toBe(llamadas);
+    pool.query.mockReset();
   });
 });
 

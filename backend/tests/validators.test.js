@@ -18,11 +18,22 @@ describe('validadores comunes', () => {
   test('isEmail, isPositiveInt e isNonEmptyString', () => {
     expect(isEmail('ana@correo.com')).toBe(true);
     expect(isEmail('ana@correo')).toBe(false);
+    expect(isEmail('  ana.perez@correo.com.co ')).toBe(true);
+    for (const malo of ['@correo.com', 'ana@.com', 'ana@correo.', 'ana@@correo.com', 'a@b@c.com', 'ana perez@correo.com', 'ana@correo .com']) {
+      expect(isEmail(malo)).toBe(false);
+    }
     expect(isPositiveInt('5')).toBe(true);
     expect(isPositiveInt('0')).toBe(false);
     expect(isPositiveInt('abc')).toBe(false);
     expect(isNonEmptyString('   ')).toBe(false);
     expect(isNonEmptyString('abc', 2)).toBe(false);
+  });
+
+  test('isEmail responde rápido incluso con textos hechos para trabar expresiones regulares', () => {
+    const inicio = performance.now();
+    for (let n = 0; n < 200; n++) isEmail('!@!.' + '!.'.repeat(5000));
+    expect(isEmail('!@!.' + '!.'.repeat(40))).toBe(true);
+    expect(performance.now() - inicio).toBeLessThan(500);
   });
 });
 
