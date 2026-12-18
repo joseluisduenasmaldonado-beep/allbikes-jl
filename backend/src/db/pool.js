@@ -10,6 +10,7 @@ const pool = mysql.createPool({
   password: env.db.password,
   database: env.db.name,
   charset: 'utf8mb4',
+  allowPublicKeyRetrieval: env.db.permitirClavePublica,
   // Devuelve DATE como 'AAAA-MM-DD' (sin conversión a zona horaria).
   dateStrings: ['DATE'],
   waitForConnections: true,

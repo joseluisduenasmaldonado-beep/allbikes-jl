@@ -13,6 +13,7 @@ async function conectar({ usarBase = true } = {}) {
     password: env.db.password,
     database: usarBase ? env.db.name : undefined,
     charset: 'utf8mb4',
+    allowPublicKeyRetrieval: env.db.permitirClavePublica,
     multipleStatements: true,
   });
 }

@@ -3,6 +3,20 @@ const path = require('node:path');
 // quiet: dotenv 17+ anuncia en consola cada vez que carga el archivo.
 require('dotenv').config({ quiet: true });
 
+// MySQL en este mismo equipo: la conexión no pasa por ninguna red que alguien pueda espiar.
+function esHostLocal(host) {
+  return ['localhost', '127.0.0.1', '::1'].includes(String(host || '').toLowerCase());
+}
+
+// MySQL 8 (caching_sha2_password) pide la clave pública del servidor cuando no hay TLS.
+// mysql2 3.27+ ya no la acepta por defecto: se permite solo en local, o si se fuerza con
+// DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true|false.
+function permitirClavePublica(valor, host) {
+  if (valor === 'true') return true;
+  if (valor === 'false') return false;
+  return esHostLocal(host);
+}
+
 function entero(valor, porDefecto) {
   const n = Number(valor);
   return Number.isInteger(n) && n >= 0 ? n : porDefecto;
@@ -37,6 +51,7 @@ const env = {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     name: process.env.DB_NAME,
+    permitirClavePublica: permitirClavePublica(process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL, process.env.DB_HOST),
   },
 };
 
@@ -51,4 +66,4 @@ function assertDbConfig() {
   }
 }
 
-module.exports = { env, assertDbConfig };
+module.exports = { env, assertDbConfig, permitirClavePublica };
