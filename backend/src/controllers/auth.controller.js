@@ -28,7 +28,8 @@ async function login(req, res) {
 
 // req.usuario lo pone requerirSesion (middlewares/seguridad.js).
 function yo(req, res) {
-  res.json(req.usuario);
+  const { id, nombre, email } = req.usuario;
+  res.json({ id, nombre, email });
 }
 
 async function cambiarClave(req, res) {

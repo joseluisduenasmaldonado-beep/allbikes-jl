@@ -66,7 +66,7 @@ describe('sesión en curso', () => {
   test('GET /api/auth/yo devuelve el usuario de la sesión', async () => {
     const res = await request(app).get('/api/auth/yo').set(cabeceraAdmin());
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ id: 1, email: 'admin@pruebas.co' });
+    expect(res.body).toEqual({ id: 1, nombre: 'Admin Pruebas', email: 'admin@pruebas.co' });
   });
 
   test.each([
