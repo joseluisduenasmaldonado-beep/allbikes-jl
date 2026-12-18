@@ -44,7 +44,9 @@ if (fs.existsSync(indexHtml)) {
   // Cualquier otra ruta GET que no sea de la API devuelve la aplicación de Angular.
   app.get(/^\/(?!api(\/|$)).*/, (req, res) => {
     res.set('Cache-Control', 'no-cache');
-    res.sendFile(indexHtml);
+    // Con "root", Express 5 solo revisa la parte relativa ("index.html"): si la ruta absoluta
+    // pasa por una carpeta que empieza con punto (p. ej. .claude/), sendFile daría 404.
+    res.sendFile('index.html', { root: env.frontendDist });
   });
 }
 

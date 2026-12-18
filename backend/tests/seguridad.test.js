@@ -4,7 +4,10 @@ const os = require('node:os');
 const path = require('node:path');
 
 // Se configura antes de cargar la app (cada archivo de Jest tiene sus propios módulos).
-const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'allbikes-dist-'));
+// Dentro de una carpeta que empieza con punto, como cuando el proyecto vive en .claude/worktrees/.
+const carpetaOculta = path.join(os.tmpdir(), '.allbikes-pruebas');
+fs.mkdirSync(carpetaOculta, { recursive: true });
+const dist = fs.mkdtempSync(path.join(carpetaOculta, 'dist-'));
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><title>All Bikes JL</title>');
 fs.writeFileSync(path.join(dist, 'main.js'), 'console.log(1)');
 process.env.FRONTEND_DIST = dist;
