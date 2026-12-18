@@ -9,7 +9,7 @@ App web para un taller de bicicletas (proyecto ADSO). Monorepo con `backend/` (E
 # Backend (desde backend/)
 npm run dev            # API en http://localhost:3000 (nodemon)
 npm test               # Jest + Supertest, MySQL simulado: no necesita base de datos
-npm run lint           # ESLint 9 (flat config)
+npm run lint           # ESLint 10 (flat config)
 npm run db:schema      # crea la base DB_NAME y las tablas y marca las migraciones como aplicadas
 npm run db:seed        # datos de ejemplo
 npm run db:migrate          # aplica las migraciones pendientes (registro en la tabla `migraciones`)
@@ -29,7 +29,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta exactamente eso con Node 22.
 
 `routes/` → `controllers/` → `repositories/` → MySQL, con `validators/` por recurso.
 
-- **routes/**: solo conectan URL con controlador, envolviendo cada handler con `asyncHandler` (Express 4 no captura errores async).
+- **routes/**: solo conectan URL con controlador, envolviendo cada handler con `asyncHandler`. Express 5 ya pasa los errores async al manejador; se mantiene por claridad.
 - **controllers/**: validan (`assertValid(validarX(req.body))`), normalizan (`trim`, `optionalTrim`, `parseId`) y responden. Para errores lanzan `AppError.badRequest/notFound`, nunca `res.status(...)` a mano.
 - **repositories/**: solo SQL con placeholders `?`. Devuelven filas, `insertId` o `boolean` (fila afectada). Las transacciones viven aquí (ver `reservas.repository.create`).
 - **validators/**: funciones puras que devuelven un mensaje de error o `null`. Las comunes están en `common.js`.
@@ -38,7 +38,8 @@ La CI (`.github/workflows/ci.yml`) ejecuta exactamente eso con Node 22.
 - `app.js` construye la app sin abrir el puerto (lo usan las pruebas) y, si existe `frontend/dist`, sirve el frontend con fallback a `index.html`. `server.js` comprueba MySQL antes de abrir el puerto y cierra de forma ordenada.
 - Pruebas: `tests/setup-env.js` fija variables para que no dependan de `.env` ni del frontend compilado, sube el rate limit y define un `ADMIN_TOKEN` de pruebas; las llamadas a rutas de gestión llevan `.set(ADMIN)`. `tests/seguridad.test.js` baja los límites para probarlos.
 - `server.js` escucha en `HOST` (por defecto `127.0.0.1`) y no arranca si `ADMIN_TOKEN` tiene menos de 32 caracteres.
-- `config/env.js` carga `.env`. El pool usa `dateStrings: ['DATE']`, así que las fechas llegan como `AAAA-MM-DD`.
+- `app.js` convierte un `req.body` ausente en `{}`: con Express 5 llega `undefined` si no hay JSON y los validadores fallarían con 500.
+- `config/env.js` carga `.env` (dotenv con `quiet: true`). El pool usa `dateStrings: ['DATE']`, así que las fechas llegan como `AAAA-MM-DD`.
 - Formato de error de la API: `{ "error": "mensaje" }`.
 
 **Agregar un recurso nuevo:** crear `validator`, `repository`, `controller` y `routes`, montarlo en `routes/index.js`, añadir las pruebas en `tests/api.test.js` (mockeando `pool.query`), la tabla en `database/schema.sql` + una migración nueva numerada, y documentarlo en la tabla de API del README.

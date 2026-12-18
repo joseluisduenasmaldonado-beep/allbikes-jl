@@ -69,3 +69,15 @@ describe('validarBicicleta y validarOrden', () => {
     expect(validarOrden({ bicicleta_id: 1, descripcion: 'Frenos', estado: 'perdida' })).toMatch(/Estado/);
   });
 });
+
+describe('configuración de MySQL', () => {
+  const { permitirClavePublica } = require('../src/config/env');
+
+  test('pedir la clave pública de MySQL solo se permite en local, salvo que se fuerce', () => {
+    expect(permitirClavePublica(undefined, 'localhost')).toBe(true);
+    expect(permitirClavePublica(undefined, '127.0.0.1')).toBe(true);
+    expect(permitirClavePublica(undefined, 'db.ejemplo.com')).toBe(false);
+    expect(permitirClavePublica('false', 'localhost')).toBe(false);
+    expect(permitirClavePublica('true', 'db.ejemplo.com')).toBe(true);
+  });
+});

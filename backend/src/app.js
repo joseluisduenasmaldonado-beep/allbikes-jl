@@ -17,6 +17,12 @@ app.use(cabeceras);
 app.use(cors({ origin: env.corsOrigin }));
 // Los formularios son pequeños: un cuerpo mayor se rechaza con 413.
 app.use(express.json({ limit: '20kb' }));
+// Express 5 deja req.body en undefined si no llega JSON: con un objeto vacío los
+// validadores responden 400 ("falta el nombre"…) en lugar de fallar con un 500.
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 
 // Estado del servicio y de la conexión a MySQL (503 si la base no responde, 429 si se abusa).
 app.get('/api/health', limitarHealth, async (req, res) => {
@@ -38,7 +44,9 @@ if (fs.existsSync(indexHtml)) {
   // Cualquier otra ruta GET que no sea de la API devuelve la aplicación de Angular.
   app.get(/^\/(?!api(\/|$)).*/, (req, res) => {
     res.set('Cache-Control', 'no-cache');
-    res.sendFile(indexHtml);
+    // Con "root", Express 5 solo revisa la parte relativa ("index.html"): si la ruta absoluta
+    // pasa por una carpeta que empieza con punto (p. ej. .claude/), sendFile daría 404.
+    res.sendFile('index.html', { root: env.frontendDist });
   });
 }
 
