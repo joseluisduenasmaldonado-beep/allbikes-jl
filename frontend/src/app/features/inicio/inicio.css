@@ -52,3 +52,13 @@
   color: #000;
   z-index: 200;
 }
+
+.footer__link {
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.footer__link:hover,
+.footer__link:focus-visible {
+  color: var(--accent);
+}

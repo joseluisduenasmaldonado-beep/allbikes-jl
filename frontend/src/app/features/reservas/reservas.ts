@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { SERVICIOS } from '../../core/data/servicios';
 import { mensajeDeError } from '../../core/models/api.model';
-import { Reserva } from '../../core/models/reserva.model';
-import { ClaveAdminService } from '../../core/services/clave-admin.service';
 import { ReservasService } from '../../core/services/reservas.service';
 import { ServicioSeleccionadoService } from '../../core/services/servicio-seleccionado.service';
 
@@ -34,17 +32,11 @@ export class ReservasComponent {
   private readonly api = inject(ReservasService);
   private readonly seleccionado = inject(ServicioSeleccionadoService);
   private readonly fb = inject(NonNullableFormBuilder);
-  protected readonly claveAdmin = inject(ClaveAdminService);
 
   protected readonly servicios = SERVICIOS;
   protected readonly fechaMinima = hoyIso();
   protected readonly enviando = signal(false);
   protected readonly aviso = signal<Aviso | null>(null);
-  protected readonly mostrarLista = signal(false);
-  protected readonly reservas = signal<Reserva[]>([]);
-  protected readonly errorLista = signal<string | null>(null);
-  /** Campo para escribir la clave de administración antes de ver las reservas. */
-  protected readonly claveCtrl = this.fb.control('', Validators.required);
 
   protected readonly form = this.fb.group({
     services: this.fb.control<string[]>([], alMenosUno),
@@ -94,7 +86,6 @@ export class ReservasComponent {
         this.enviando.set(false);
         this.aviso.set({ tipo: 'ok', texto: 'Reserva registrada. Te contactaremos pronto.' });
         this.form.reset();
-        if (this.mostrarLista() && this.claveAdmin.clave()) this.cargarReservas();
       },
       error: (err: unknown) => {
         this.enviando.set(false);
@@ -102,48 +93,6 @@ export class ReservasComponent {
           tipo: 'error',
           texto: mensajeDeError(err, 'No se pudo registrar la reserva. Intenta de nuevo.'),
         });
-      },
-    });
-  }
-
-  protected alternarLista(): void {
-    const mostrar = !this.mostrarLista();
-    this.mostrarLista.set(mostrar);
-    // Sin clave todavía se muestra el campo para escribirla; con clave se carga la lista.
-    if (mostrar && this.claveAdmin.clave()) this.cargarReservas();
-  }
-
-  protected entrar(evento: Event): void {
-    evento.preventDefault();
-    if (this.claveCtrl.invalid) {
-      this.errorLista.set('Escribe la clave de administración.');
-      return;
-    }
-    this.claveAdmin.guardar(this.claveCtrl.value);
-    this.claveCtrl.reset();
-    this.cargarReservas();
-  }
-
-  protected salir(): void {
-    this.claveAdmin.olvidar();
-    this.reservas.set([]);
-    this.errorLista.set(null);
-  }
-
-  protected eliminar(reserva: Reserva): void {
-    this.api.eliminar(reserva.id).subscribe({
-      next: () => this.reservas.update((lista) => lista.filter((r) => r.id !== reserva.id)),
-      error: (err: unknown) => this.errorLista.set(mensajeDeError(err, 'No se pudo eliminar la reserva.')),
-    });
-  }
-
-  private cargarReservas(): void {
-    this.errorLista.set(null);
-    this.api.listar().subscribe({
-      next: (lista) => this.reservas.set(lista),
-      error: (err: unknown) => {
-        this.reservas.set([]);
-        this.errorLista.set(mensajeDeError(err, 'No se pudieron cargar las reservas.'));
       },
     });
   }

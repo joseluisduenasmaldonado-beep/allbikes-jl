@@ -65,50 +65,9 @@
     <button type="submit" class="btn btn--accent" [disabled]="enviando()">
       {{ enviando() ? 'Enviando…' : 'Reservar' }}
     </button>
-    <button type="button" class="btn" (click)="alternarLista()" [attr.aria-expanded]="mostrarLista()">
-      {{ mostrarLista() ? 'Ocultar reservas' : 'Ver reservas' }}
-    </button>
   </div>
 
   <p class="form-msg" [class.form-msg--ok]="aviso()?.tipo === 'ok'" [class.form-msg--error]="aviso()?.tipo === 'error'" role="status" aria-live="polite">
     {{ aviso()?.texto }}
   </p>
 </form>
-
-@if (mostrarLista()) {
-  <section class="reservas-lista" aria-label="Reservas registradas">
-    @if (claveAdmin.clave()) {
-      <div class="gestion">
-        <span class="muted">Gestión abierta en esta pestaña.</span>
-        <button type="button" class="btn" (click)="salir()">Cerrar gestión</button>
-      </div>
-    } @else {
-      <form class="clave-admin" (submit)="entrar($event)">
-        <label>
-          Clave de administración
-          <input type="password" [formControl]="claveCtrl" autocomplete="current-password" />
-        </label>
-        <button type="submit" class="btn btn--accent">Entrar</button>
-      </form>
-    }
-    @if (errorLista(); as error) {
-      <p class="form-msg form-msg--error" role="alert">{{ error }}</p>
-    }
-    @for (r of reservas(); track r.id) {
-      <article class="reserva">
-        <strong class="reserva__nombre">{{ r.name }}</strong> — {{ r.date }} {{ r.time ? r.time.slice(0, 5) : '' }}
-        <span class="reserva__estado">{{ r.estado }}</span>
-        <p class="reserva__detalle">{{ r.services.join(', ') }}</p>
-        <p class="reserva__detalle">{{ r.phone }} • {{ r.email }}</p>
-        @if (r.notes) {
-          <p class="reserva__notas">{{ r.notes }}</p>
-        }
-        <button type="button" class="btn" (click)="eliminar(r)">Eliminar</button>
-      </article>
-    } @empty {
-      @if (!errorLista() && claveAdmin.clave()) {
-        <p class="muted">No hay reservas registradas.</p>
-      }
-    }
-  </section>
-}
