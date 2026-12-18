@@ -1,0 +1,28 @@
+<main class="admin-entrar">
+  <form class="reservation-form admin-entrar__form" [formGroup]="form" (ngSubmit)="entrar()" novalidate aria-labelledby="titulo-entrar">
+    <h1 id="titulo-entrar" class="admin-entrar__titulo">Panel del taller</h1>
+    <p class="muted">Entra con tu correo y contraseña de All Bikes JL.</p>
+
+    @if (motivo() === 'caducada') {
+      <p class="form-msg form-msg--error" role="status">Tu sesión terminó. Vuelve a entrar.</p>
+    }
+
+    <label>
+      Correo
+      <input type="email" formControlName="email" autocomplete="username" maxlength="100" />
+    </label>
+    <label>
+      Contraseña
+      <input type="password" formControlName="password" autocomplete="current-password" maxlength="200" />
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="btn btn--accent" [disabled]="enviando()">
+        {{ enviando() ? 'Entrando…' : 'Entrar' }}
+      </button>
+      <a class="btn" routerLink="/">Volver a la página</a>
+    </div>
+
+    <p class="form-msg form-msg--error" role="alert">{{ error() }}</p>
+  </form>
+</main>

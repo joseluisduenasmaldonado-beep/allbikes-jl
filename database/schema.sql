@@ -71,3 +71,30 @@ CREATE TABLE IF NOT EXISTS ordenes_trabajo (
   INDEX idx_ordenes_bicicleta (bicicleta_id),
   INDEX idx_ordenes_estado (estado)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ========== Panel de administración ==========
+
+CREATE TABLE IF NOT EXISTS usuarios (
+  id              INT AUTO_INCREMENT PRIMARY KEY,
+  nombre          VARCHAR(100) NOT NULL,
+  email           VARCHAR(100) NOT NULL,
+  password_hash   CHAR(60)     NOT NULL,
+  activo          TINYINT(1)   NOT NULL DEFAULT 1,
+  sesion_version  INT          NOT NULL DEFAULT 0,
+  ultimo_acceso   DATETIME     NULL,
+  created_at      DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_usuarios_email (email)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS registro_accesos (
+  id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id  INT          NULL,
+  email       VARCHAR(100) NOT NULL,
+  ip          VARCHAR(45)  NULL,
+  exito       TINYINT(1)   NOT NULL,
+  motivo      VARCHAR(30)  NOT NULL,
+  created_at  DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_registro_accesos_usuario
+    FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE SET NULL,
+  INDEX idx_registro_accesos_fecha (created_at)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

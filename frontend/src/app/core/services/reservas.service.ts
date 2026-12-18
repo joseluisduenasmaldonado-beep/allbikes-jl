@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CreadoResponse } from '../models/api.model';
-import { NuevaReserva, Reserva } from '../models/reserva.model';
+import { EstadoReserva, NuevaReserva, Reserva } from '../models/reserva.model';
 
 @Injectable({ providedIn: 'root' })
 export class ReservasService {
@@ -16,6 +16,10 @@ export class ReservasService {
 
   crear(reserva: NuevaReserva): Observable<CreadoResponse> {
     return this.http.post<CreadoResponse>(this.url, reserva);
+  }
+
+  cambiarEstado(id: number, estado: EstadoReserva): Observable<{ message: string }> {
+    return this.http.patch<{ message: string }>(`${this.url}/${id}/estado`, { estado });
   }
 
   eliminar(id: number): Observable<{ message: string }> {

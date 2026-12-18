@@ -5,12 +5,21 @@ jest.mock('../src/db/pool', () => ({
   getConnection: jest.fn(),
 }));
 
+// La sesión del panel se comprueba contra el repositorio de usuarios: aquí siempre es válida.
+jest.mock('../src/repositories/usuarios.repository');
+
 const request = require('supertest');
 const pool = require('../src/db/pool');
+const usuarios = require('../src/repositories/usuarios.repository');
 const app = require('../src/app');
+const { USUARIO, cabeceraAdmin } = require('./helpers/sesion');
 
-// Cabecera que envía el panel de gestión (la clave viene de tests/setup-env.js).
-const ADMIN = { Authorization: `Bearer ${process.env.ADMIN_TOKEN}` };
+// Cabecera que envía el panel de gestión con una sesión iniciada.
+const ADMIN = cabeceraAdmin();
+
+beforeEach(() => {
+  usuarios.findParaSesion.mockResolvedValue(USUARIO);
+});
 
 beforeAll(() => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
