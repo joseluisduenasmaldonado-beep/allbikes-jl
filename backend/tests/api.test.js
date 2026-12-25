@@ -37,6 +37,19 @@ describe('general', () => {
     expect(res.status).toBe(400);
   });
 
+  test.each([
+    ['sin cuerpo', (r) => r],
+    ['con texto plano', (r) => r.set('Content-Type', 'text/plain').send('hola')],
+  ])('un POST %s devuelve 400 y no un error interno', async (_caso, preparar) => {
+    for (const ruta of ['/api/reservas', '/api/contacto']) {
+      const res = await preparar(request(app).post(ruta));
+      expect(res.status).toBe(400);
+    }
+    const res = await preparar(request(app).post('/api/clientes').set(ADMIN));
+    expect(res.status).toBe(400);
+    expect(pool.query).not.toHaveBeenCalled();
+  });
+
   test('un error inesperado de la base devuelve 500 sin detalles', async () => {
     pool.query.mockRejectedValueOnce(new Error('conexión perdida'));
     const res = await request(app).get('/api/clientes').set(ADMIN);

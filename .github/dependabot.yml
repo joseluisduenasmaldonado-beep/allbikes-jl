@@ -11,6 +11,9 @@ updates:
     commit-message:
       prefix: "Actualiza dependencias del backend"
     groups:
+      # eslint y @eslint/js comparten versión mayor: por separado npm no los instala.
+      eslint:
+        patterns: ["eslint", "@eslint/js"]
       menores-backend:
         update-types: [minor, patch]
 
@@ -26,8 +29,18 @@ updates:
       # Los paquetes de Angular deben subir juntos o npm choca por versiones.
       angular:
         patterns: ["@angular/*", "@angular-devkit/*", "@schematics/angular"]
+      # Vitest y jsdom se prueban juntos (vitest pide @types/node reciente).
+      pruebas-frontend:
+        patterns: ["vitest", "jsdom"]
       menores-frontend:
         update-types: [minor, patch]
+    ignore:
+      # Angular fija la versión de TypeScript que admite: subirla la marca el propio Angular.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Los tipos de Node siguen a la versión de Node de la CI (22), no a la última.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
