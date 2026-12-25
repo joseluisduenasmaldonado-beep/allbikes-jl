@@ -1,6 +1,5 @@
 // Validaciones reutilizables para los datos que llegan a la API
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const ESTADOS_RESERVA = ['pendiente', 'confirmada', 'completada', 'cancelada'];
@@ -10,8 +9,17 @@ function isNonEmptyString(value, maxLength = 255) {
   return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= maxLength;
 }
 
+// usuario@dominio.ext: una sola @, sin espacios y con un punto dentro del dominio.
+// Se revisa por partes y no con una expresión regular con varios "+" seguidos, que con
+// ciertos textos tarda muchísimo (ReDoS) y permitiría frenar el servidor.
 function isEmail(value) {
-  return isNonEmptyString(value, 100) && EMAIL_REGEX.test(value.trim());
+  if (!isNonEmptyString(value, 100)) return false;
+  const texto = value.trim();
+  if (/\s/.test(texto)) return false;
+  const partes = texto.split('@');
+  if (partes.length !== 2) return false;
+  const [usuario, dominio] = partes;
+  return usuario.length > 0 && dominio.slice(1, -1).includes('.');
 }
 
 // Acepta solo fechas reales en formato AAAA-MM-DD (rechaza, por ejemplo, 2024-02-30)

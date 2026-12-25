@@ -22,6 +22,8 @@ const env = {
   rateLimitFormularios: entero(process.env.RATE_LIMIT_FORMULARIOS, 10),
   // Claves de administración incorrectas permitidas por IP cada 15 min antes de bloquear.
   rateLimitIntentosAdmin: entero(process.env.RATE_LIMIT_INTENTOS_ADMIN, 10),
+  // Consultas por IP a /api/health cada minuto (cada una pregunta a MySQL).
+  rateLimitHealth: entero(process.env.RATE_LIMIT_HEALTH, 60),
   // Frontend compilado (npm run build en frontend/). Si existe, el backend lo sirve en "/".
   frontendDist: path.resolve(
     __dirname,
