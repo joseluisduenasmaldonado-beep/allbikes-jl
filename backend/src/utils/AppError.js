@@ -11,6 +11,10 @@ class AppError extends Error {
     return new AppError(400, message);
   }
 
+  static unauthorized(message) {
+    return new AppError(401, message);
+  }
+
   static notFound(message) {
     return new AppError(404, message);
   }

@@ -27,15 +27,17 @@ const env = {
   // Interfaz de red donde escucha. 127.0.0.1 = solo este computador; 0.0.0.0 = toda la red
   // (necesario en un servidor o contenedor, siempre detrás de HTTPS).
   host: process.env.HOST || '127.0.0.1',
-  // Clave que exigen las rutas de gestión (Authorization: Bearer <clave>). Vacía = gestión deshabilitada.
-  adminToken: process.env.ADMIN_TOKEN || '',
+  // Secreto con el que se firman las sesiones del panel (JWT). Vacío = gestión deshabilitada.
+  jwtSecret: process.env.JWT_SECRET || '',
+  // Horas que dura una sesión del panel antes de pedir la contraseña otra vez.
+  sesionHoras: entero(process.env.SESION_HORAS, 8) || 8,
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:4200',
   // Número de proxies inversos delante del backend (Nginx, Render…). 0 = conexión directa.
   // Sirve para que el rate limit vea la IP real del cliente.
   trustProxy: entero(process.env.TRUST_PROXY, 0),
   // Peticiones permitidas por IP a los formularios públicos (POST reservas/contacto) cada 15 min.
   rateLimitFormularios: entero(process.env.RATE_LIMIT_FORMULARIOS, 10),
-  // Claves de administración incorrectas permitidas por IP cada 15 min antes de bloquear.
+  // Intentos fallidos (contraseña o sesión no válidas) permitidos por IP cada 15 min antes de bloquear.
   rateLimitIntentosAdmin: entero(process.env.RATE_LIMIT_INTENTOS_ADMIN, 10),
   // Consultas por IP a /api/health cada minuto (cada una pregunta a MySQL).
   rateLimitHealth: entero(process.env.RATE_LIMIT_HEALTH, 60),

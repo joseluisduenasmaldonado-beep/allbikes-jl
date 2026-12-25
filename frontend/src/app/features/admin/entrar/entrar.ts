@@ -1,0 +1,59 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { mensajeDeError } from '../../../core/models/api.model';
+import { SesionService } from '../../../core/services/sesion.service';
+
+/** Solo se vuelve a rutas internas del panel (evita redirecciones abiertas a otros sitios). */
+function destinoSeguro(volver: string | undefined): string {
+  return volver && /^\/admin(\/|$|\?)/.test(volver) && !volver.startsWith('/admin/entrar') ? volver : '/admin';
+}
+
+@Component({
+  selector: 'app-entrar',
+  imports: [ReactiveFormsModule, RouterLink],
+  templateUrl: './entrar.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class EntrarComponent implements OnInit {
+  private readonly sesion = inject(SesionService);
+  private readonly router = inject(Router);
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  /** Parámetros de la URL (?volver=/admin/clientes&motivo=caducada). */
+  readonly volver = input<string>();
+  readonly motivo = input<string>();
+
+  protected readonly enviando = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly form = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required],
+  });
+
+  ngOnInit(): void {
+    if (this.sesion.activa()) void this.router.navigateByUrl(destinoSeguro(this.volver()));
+  }
+
+  protected entrar(): void {
+    this.error.set(null);
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.error.set('Escribe tu correo y tu contraseña.');
+      return;
+    }
+    const { email, password } = this.form.getRawValue();
+    this.enviando.set(true);
+    this.sesion.entrar(email, password).subscribe({
+      next: () => {
+        this.enviando.set(false);
+        void this.router.navigateByUrl(destinoSeguro(this.volver()));
+      },
+      error: (err: unknown) => {
+        this.enviando.set(false);
+        this.form.controls.password.reset();
+        this.error.set(mensajeDeError(err, 'No se pudo iniciar sesión. Intenta de nuevo.'));
+      },
+    });
+  }
+}

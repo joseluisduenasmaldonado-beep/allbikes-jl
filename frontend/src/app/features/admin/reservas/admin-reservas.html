@@ -1,0 +1,53 @@
+<div class="admin-titulo">
+  <h1>Reservas</h1>
+  <div class="admin-filtros">
+    <label>
+      Estado
+      <select (change)="filtrar($any($event.target).value)">
+        <option value="">Todas</option>
+        @for (e of estados; track e.valor) {
+          <option [value]="e.valor">{{ e.texto }}</option>
+        }
+      </select>
+    </label>
+    <button type="button" class="btn" (click)="cargar()">Actualizar</button>
+  </div>
+</div>
+
+@if (error(); as mensaje) {
+  <p class="form-msg form-msg--error" role="alert">{{ mensaje }}</p>
+}
+
+@if (cargando()) {
+  <p class="muted" role="status">Cargando reservas…</p>
+} @else {
+  <ul class="admin-lista" aria-label="Reservas">
+    @for (r of visibles(); track r.id) {
+      <li class="admin-item">
+        <div class="admin-item__principal">
+          <strong class="admin-item__nombre">{{ r.name }}</strong>
+          <span>{{ r.date | fecha }}{{ r.time ? ' · ' + r.time.slice(0, 5) : '' }}</span>
+          <span class="muted">{{ r.services.join(', ') }}</span>
+          <span class="muted">{{ r.phone }} · {{ r.email }}</span>
+          @if (r.notes) {
+            <span class="admin-item__notas">{{ r.notes }}</span>
+          }
+          <span class="muted admin-item__fecha">Recibida: {{ r.created_at | fechaHora }}</span>
+        </div>
+        <div class="admin-item__acciones">
+          <label>
+            <span class="sr-only">Estado de la reserva de {{ r.name }}</span>
+            <select [value]="r.estado" (change)="cambiarEstado(r, $any($event.target).value)">
+              @for (e of estados; track e.valor) {
+                <option [value]="e.valor" [selected]="e.valor === r.estado">{{ e.texto }}</option>
+              }
+            </select>
+          </label>
+          <app-boton-eliminar [que]="'la reserva de ' + r.name" (confirmado)="eliminar(r)" />
+        </div>
+      </li>
+    } @empty {
+      <li class="muted">{{ filtro() ? 'No hay reservas con ese estado.' : 'No hay reservas registradas.' }}</li>
+    }
+  </ul>
+}
