@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 // Se configura antes de cargar la app (cada archivo de Jest tiene sus propios módulos).
-// Dentro de una carpeta que empieza con punto, como cuando el proyecto vive en .claude/worktrees/.
+// Dentro de una carpeta que empieza con punto: Express 5 rechaza esas rutas si no se usa "root".
 const carpetaOculta = path.join(os.tmpdir(), '.allbikes-pruebas');
 fs.mkdirSync(carpetaOculta, { recursive: true });
 const dist = fs.mkdtempSync(path.join(carpetaOculta, 'dist-'));

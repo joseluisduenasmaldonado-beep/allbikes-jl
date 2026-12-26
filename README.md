@@ -2,7 +2,7 @@
 
 Aplicación web para un taller de bicicletas en Santa Rosa de Viterbo (Boyacá):
 página pública con catálogo de servicios, **reserva de citas** y **formulario de contacto**,
-y una API REST para la **gestión del taller** (clientes, bicicletas y órdenes de trabajo).
+y un **panel de administración** para gestionar reservas, clientes, bicicletas y órdenes de trabajo.
 
 Proyecto del programa ADSO (Análisis y Desarrollo de Software).
 
@@ -19,33 +19,17 @@ Proyecto del programa ADSO (Análisis y Desarrollo de Software).
 
 ```
 allbikes-jl/
-├── backend/                 API REST (Express)
-│   ├── src/
-│   │   ├── config/          variables de entorno
-│   │   ├── db/              pool de conexiones MySQL
-│   │   ├── routes/          URL → controlador
-│   │   ├── controllers/     capa HTTP: valida la petición y arma la respuesta
-│   │   ├── repositories/    acceso a datos (SQL)
-│   │   ├── validators/      reglas de validación por recurso
-│   │   ├── middlewares/     errores, 404, async
-│   │   ├── utils/
-│   │   ├── app.js           aplicación Express (sin abrir puerto, para pruebas)
-│   │   └── server.js        punto de entrada
-│   ├── scripts/             run-sql.js (ejecuta un .sql) y migrar.js (migraciones con registro)
-│   └── tests/               pruebas de API y validadores
-├── frontend/                Angular
-│   └── src/app/
-│       ├── core/            modelos, servicios HTTP y datos compartidos
-│       └── features/        reservas/, contacto/
-└── database/
-    ├── schema.sql           esquema completo (instalación nueva)
-    ├── seed.sql             datos de ejemplo
-    └── migrations/          cambios sobre bases existentes
+├── backend/          API REST (Express)
+│   ├── src/          routes → controllers → repositories, con validators y middlewares
+│   ├── scripts/      migraciones y usuarios del panel
+│   └── tests/        pruebas de API, sesión, seguridad y validadores
+├── frontend/         Angular
+│   └── src/app/      core/ (servicios, sesión), features/ (inicio, reservas, contacto, admin), shared/
+├── database/         schema.sql, seed.sql y migrations/
+└── docs/             arquitectura y decisiones
 ```
 
-**Flujo de una petición:** `routes` → `controllers` (validación + HTTP) → `repositories` (SQL) → MySQL.
-Los errores se lanzan como `AppError` y un único middleware los convierte en JSON; los errores de
-MySQL conocidos (clave foránea, duplicado…) se traducen a 400/409 y los internos nunca exponen detalles.
+El detalle de cada capa y el porqué de las decisiones están en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 ## Requisitos
 
@@ -197,6 +181,10 @@ GitHub Actions ejecuta ambos en cada push y pull request.
 
 - Antes de publicar en internet: HTTPS, usuario de MySQL con permisos mínimos y respaldos (ver [SECURITY.md](SECURITY.md)).
 - Paginación en los listados del panel.
+
+## Autor
+
+Desarrollado por Jose DM como proyecto del programa ADSO, con apoyo de herramientas de IA.
 
 ## Licencia
 

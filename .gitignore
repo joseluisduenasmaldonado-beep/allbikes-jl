@@ -22,5 +22,3 @@ npm-debug.log*
 Thumbs.db
 desktop.ini
 
-# Worktrees de Claude Code
-.claude/worktrees/
