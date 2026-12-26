@@ -7,7 +7,17 @@ y un **panel de administración** para gestionar reservas, clientes, bicicletas 
 Proyecto del programa ADSO (Análisis y Desarrollo de Software).
 
 **[Probar la demostración](https://joseluisduenasmaldonado-beep.github.io/allbikes-jl/)**: página y panel con datos
-de ejemplo, sin instalar nada ni registrarse.
+de ejemplo, sin instalar nada ni registrarse. Con **Pruébalo con tu negocio** se ve con otro nombre y otro color.
+
+![Portada de All Bikes JL con la ilustración de una bicicleta en el páramo](docs/capturas/portada.png)
+
+| Panel: lo que hay que atender hoy | La misma demostración con otro negocio |
+|---|---|
+| ![Resumen del día con citas, reservas por confirmar y órdenes](docs/capturas/panel.png) | ![La portada con otro nombre, otra ciudad y color verde](docs/capturas/tu-negocio.png) |
+
+| Servicios con precio, duración y la pieza que se atiende | En celular |
+|---|---|
+| ![Lista de servicios](docs/capturas/servicios.png) | <img src="docs/capturas/celular.png" alt="La portada en un celular" width="240"> |
 
 ## Tecnologías
 
@@ -32,7 +42,7 @@ allbikes-jl/
 │   ├── src/app/      core/ (servicios, sesión), features/ (inicio, reservas, contacto, admin), shared/
 │   └── scripts/      valida la ficha, comprueba la compilación y prepara la demostración
 ├── database/         schema.sql, seed.sql y migrations/
-└── docs/             arquitectura y decisiones
+└── docs/             arquitectura, decisiones, instalación para clientes y capturas
 ```
 
 El detalle de cada capa y el porqué de las decisiones están en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
@@ -209,6 +219,9 @@ El nombre, los textos, los colores, los servicios con su precio y duración, y e
 3. Ejecuta `npm run build` en `frontend/`. Si algo está mal, dice qué corregir y no compila.
 
 Los colores se ajustan solos para que el texto siempre se lea sobre el fondo oscuro.
+
+El recorrido completo, desde los datos que se le piden al negocio hasta las comprobaciones antes de entregar,
+está en [docs/INSTALAR-CLIENTE.md](docs/INSTALAR-CLIENTE.md).
 
 ## Autor
 
