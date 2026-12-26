@@ -66,7 +66,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta exactamente eso con Node 22.
 
 ## Estado actual (diciembre 2026)
 
-Hecho: reestructuración en monorepo, backend por capas, frontend reparado (componentes de Reservas y Contacto), carpeta `database/` con esquema, seed y migración 001, CI, README y licencia MIT.
+Hecho: reestructuración en monorepo, backend por capas, frontend reparado (componentes de Reservas y Contacto), carpeta `database/` con esquema, seed y migración 001, CI y README. La licencia fue MIT hasta el commit 8d61d89; desde entonces, todos los derechos reservados (`LICENSE`).
 
 - Publicado en GitHub (repo público `allbikes-jl`, rama `main`) con la CI en verde. El correo del repo es el noreply de GitHub (configurado solo en este repo).
 - Base local `allbikes` migrada con la 001 (9-dic-2026). El respaldo previo de `reservas` y `contactos` está en `ADSO/respaldos/` (fuera del repo) y se comprobó restaurándolo en una base temporal.

@@ -2,7 +2,7 @@
   "name": "allbikes-frontend",
   "version": "1.0.0",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN ../LICENSE",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

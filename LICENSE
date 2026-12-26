@@ -1,21 +1,23 @@
-MIT License
+Copyright (c) 2026 Jose DM. Todos los derechos reservados.
 
-Copyright (c) 2026 Jose DM
+Este código se publica como portafolio y muestra de trabajo.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Se permite:
+  - Leer el código en este repositorio.
+  - Descargarlo y ejecutarlo en un equipo propio para evaluarlo, sin fines comerciales.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+No se permite, sin autorización previa y por escrito del titular:
+  - Usarlo en un negocio o en producción.
+  - Copiarlo, modificarlo, distribuirlo, sublicenciarlo o venderlo, completo o en parte.
+  - Ofrecerlo como servicio a terceros.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Esto no limita los derechos que los Términos de Servicio de GitHub dan a sus usuarios
+sobre los repositorios públicos (verlos y bifurcarlos dentro de GitHub).
+
+Las dependencias de terceros conservan sus propias licencias.
+
+Las versiones publicadas antes de este cambio, hasta el commit 8d61d89 inclusive, se
+distribuyeron con la licencia MIT y la conservan.
+
+EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O IMPLÍCITA. EL
+TITULAR NO RESPONDE POR DAÑOS DERIVADOS DE SU USO, SALVO LO QUE SE PACTE EN UN CONTRATO.
