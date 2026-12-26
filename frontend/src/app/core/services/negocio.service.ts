@@ -12,6 +12,7 @@ import { NEGOCIO } from '../../../negocio/ficha';
 import { FichaNegocio } from '../../../negocio/negocio.model';
 import { esMapaDeGoogle, soloDigitos } from '../../../negocio/validar-ficha';
 import { temaDesdeColor } from '../utils/color';
+import { VERSION } from './version.token';
 
 export const FICHA = new InjectionToken<FichaNegocio>('Ficha del negocio', {
   providedIn: 'root',
@@ -30,7 +31,7 @@ export class NegocioService {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly raiz = inject(DOCUMENT).documentElement;
 
-  readonly ficha = signal(inject(FICHA)).asReadonly();
+  readonly ficha = inject(VERSION).ficha?.() ?? signal(inject(FICHA)).asReadonly();
 
   readonly contacto = computed<EnlaceContacto[]>(() => {
     const { telefono, whatsapp, correo } = this.ficha().contacto;
