@@ -28,6 +28,7 @@ export const NEGOCIO: FichaNegocio = {
     { nombre: 'Diagnóstico general', descripcion: 'Revisión completa de tu bicicleta.' },
   ],
   contacto: {},
+  credito: { nombre: 'NEW TECH' },
   mapaUrl:
     'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d211.55357707618657!2d-72.98329753254785!3d5.882345946723143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1ses!2sco!4v1780101568650!5m2!1ses!2sco',
 };

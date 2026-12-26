@@ -1,11 +1,13 @@
+import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { mensajeDeError } from '../../core/models/api.model';
 import { ContactoService } from '../../core/services/contacto.service';
+import { VERSION } from '../../core/services/version.token';
 
 @Component({
   selector: 'app-contacto',
-  imports: [ReactiveFormsModule],
+  imports: [NgComponentOutlet, ReactiveFormsModule],
   templateUrl: './contacto.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -13,6 +15,7 @@ export class ContactoComponent {
   private readonly api = inject(ContactoService);
   private readonly fb = inject(NonNullableFormBuilder);
 
+  protected readonly avisoVersion = inject(VERSION).piezas.avisoFormulario ?? null;
   protected readonly enviando = signal(false);
   protected readonly aviso = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
 

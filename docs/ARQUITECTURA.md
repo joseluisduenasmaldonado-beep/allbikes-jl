@@ -43,6 +43,7 @@ El resto de las medidas está en [SECURITY.md](../SECURITY.md).
 ```
 src/
 ├── negocio/        ficha del negocio y su validación
+├── demo/           demostración pública (no se incluye en la versión instalada)
 └── app/
     ├── core/       servicios, modelos, sesión (guard e interceptor), pipes y tema de color
     ├── features/   una carpeta por pantalla: inicio, reservas, contacto y admin/
@@ -62,6 +63,19 @@ convierte el color principal en variables CSS, con variantes que cumplen el cont
 `scripts/ficha.mjs` la valida antes de compilar y escribe el título y la descripción en `index.html`,
 porque los buscadores y WhatsApp los leen sin ejecutar Angular. Una prueba falla si el nombre del
 negocio aparece fuera de la ficha. El backend no la necesita: guarda los servicios por su nombre.
+
+### Demostración
+
+`npm run build:demo` compila las mismas pantallas y cambia un solo archivo: `src/app/version.ts` por
+`src/demo/version.ts`. Esa versión agrega un interceptor que responde `/api/...` con datos guardados en
+el navegador y las piezas propias de la demo: barra, avisos, entrada sin contraseña y pie.
+
+- El interceptor usa los validadores de `backend/src/validators`, así que las reglas y los mensajes son
+  los del servidor. Una regla nueva en un repositorio o controlador sí hay que repetirla en
+  `src/demo/api-demo.ts`.
+- Los datos se generan alrededor del día de la visita y se renuevan a los siete días.
+- Queda en `dist/demo`, aparte de la versión instalada. `npm run build` falla si encuentra código de la
+  demo, para que la entrada sin contraseña nunca llegue a una instalación.
 
 ## Decisiones
 

@@ -25,6 +25,12 @@ export class PanelComponent {
     { ruta: 'cuenta', texto: 'Mi cuenta' },
   ];
 
+  /** El enlace solo, por <base href>, abriría la portada: aquí se lleva el foco sin navegar. */
+  protected saltar(evento: Event, contenido: HTMLElement): void {
+    evento.preventDefault();
+    contenido.focus();
+  }
+
   protected salir(): void {
     this.sesion.cerrar();
     void this.router.navigateByUrl('/admin/entrar');

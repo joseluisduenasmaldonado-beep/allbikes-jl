@@ -159,7 +159,7 @@ Cada una es un PR que se puede probar y unir por separado:
 
 ## Por definir con Jose
 
-1. **Contacto de NEW TECH** para el botón "Quiero uno para mi negocio". Mientras no haya uno, el
-   botón no se muestra.
+1. (Definido el 26 de diciembre) Contacto de NEW TECH para el botón "Quiero uno para mi negocio":
+   está en `frontend/src/demo/contacto-desarrollador.ts`.
 2. **Origen de las dos fotos actuales.** Si no se conoce su licencia, se reemplazan por ilustraciones
    propias en la entrega 3.

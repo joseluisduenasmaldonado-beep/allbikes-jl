@@ -12,11 +12,16 @@
     "ficha": "node scripts/ficha.mjs aplicar",
     "prestart": "npm run ficha",
     "start": "ng serve",
+    "prestart:demo": "npm run ficha",
+    "start:demo": "ng serve --configuration demo",
     "prebuild": "npm run ficha",
     "build": "ng build",
     "postbuild": "node scripts/ficha.mjs comprobar",
+    "prebuild:demo": "npm run ficha",
+    "build:demo": "ng build --configuration production,demo",
+    "postbuild:demo": "node scripts/demo.mjs",
     "watch": "ng build --watch --configuration development",
-    "pretest": "node --test scripts/ficha.test.mjs",
+    "pretest": "node --test \"scripts/*.test.mjs\"",
     "test": "ng test --watch=false"
   },
   "dependencies": {

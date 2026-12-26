@@ -1,9 +1,11 @@
+import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Acceso } from '../../../core/models/admin.model';
 import { mensajeDeError } from '../../../core/models/api.model';
 import { FechaHoraPipe } from '../../../core/pipes/formato.pipes';
 import { SesionService } from '../../../core/services/sesion.service';
+import { VERSION } from '../../../core/services/version.token';
 
 const MOTIVOS: Record<string, string> = {
   ok: 'Entró',
@@ -19,7 +21,7 @@ function coinciden(grupo: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-cuenta',
-  imports: [ReactiveFormsModule, FechaHoraPipe],
+  imports: [NgComponentOutlet, ReactiveFormsModule, FechaHoraPipe],
   templateUrl: './cuenta.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -27,6 +29,7 @@ export class CuentaComponent implements OnInit {
   private readonly sesion = inject(SesionService);
   private readonly fb = inject(NonNullableFormBuilder);
 
+  protected readonly claveVersion = inject(VERSION).piezas.clave ?? null;
   protected readonly usuario = this.sesion.usuario;
   protected readonly accesos = signal<Acceso[]>([]);
   protected readonly errorAccesos = signal<string | null>(null);
