@@ -45,7 +45,7 @@ if (fs.existsSync(indexHtml)) {
   app.get(/^\/(?!api(\/|$)).*/, (req, res) => {
     res.set('Cache-Control', 'no-cache');
     // Con "root", Express 5 solo revisa la parte relativa ("index.html"): si la ruta absoluta
-    // pasa por una carpeta que empieza con punto (p. ej. .claude/), sendFile daría 404.
+    // pasa por una carpeta que empieza con punto (p. ej. .apps/), sendFile daría 404.
     res.sendFile('index.html', { root: env.frontendDist });
   });
 }
