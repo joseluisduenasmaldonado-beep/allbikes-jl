@@ -34,6 +34,14 @@ describe('validarFicha', () => {
     ]);
   });
 
+  it('rechaza precios y duraciones que no son enteros positivos', () => {
+    const servicio = { nombre: 'Frenos', descripcion: 'Ajuste.' };
+    const error = 'servicios: "Frenos" necesita precio y minutos enteros, mayores que cero.';
+    expect(con({ servicios: [{ ...servicio, desde: 25000, minutos: 45 }] })).toEqual([]);
+    expect(con({ servicios: [{ ...servicio, desde: 0 }] })).toEqual([error]);
+    expect(con({ servicios: [{ ...servicio, minutos: 7.5 }] })).toEqual([error]);
+  });
+
   it('solo admite mapas para insertar de Google Maps', () => {
     expect(con({ mapaUrl: '' })).toEqual([]);
     for (const mapaUrl of [

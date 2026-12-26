@@ -1,0 +1,22 @@
+<svg viewBox="0 0 1200 620" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <path class="sierra sierra--lejana" d="M0 330 L120 268 L210 300 L340 226 L450 290 L560 214 L690 142 L800 214 L880 176 L1010 252 L1110 206 L1200 262 V620 H0 Z" />
+  <path class="sierra sierra--media" d="M0 402 L150 344 L260 382 L400 318 L540 388 L660 312 L790 372 L930 292 L1060 356 L1200 316 V620 H0 Z" />
+  <path class="sierra sierra--cercana" d="M0 486 Q160 420 330 456 T660 442 T960 428 T1200 452 V620 H0 Z" />
+
+  @for (planta of frailejones; track planta.x) {
+    <g class="frailejon" [attr.transform]="'translate(' + planta.x + ' ' + planta.y + ') scale(' + planta.escala + ')'">
+      <path class="tronco" d="M-10 24 L-8 -62 H8 L10 24 Z" />
+      @for (giro of hojas; track giro) {
+        <path class="hoja" d="M-6 0 Q-9 -34 0 -56 Q9 -34 6 0 Z" [attr.transform]="'translate(0 -60) rotate(' + giro + ')'" />
+      }
+      <path class="tallo" d="M-3 -100 Q-10 -128 -20 -136 M4 -100 Q10 -132 22 -142" />
+      <circle class="flor" cx="-21" cy="-138" r="6" />
+      <circle class="flor" cx="23" cy="-144" r="6" />
+    </g>
+  }
+
+  <path class="via" d="M0 538 H1200 V620 H0 Z" />
+  <path class="linea" d="M-20 590 H1220" />
+  <ellipse class="sombra" cx="872" cy="556" rx="300" ry="9" />
+  <g app-bicicleta transform="translate(524 139) scale(0.85)" />
+</svg>

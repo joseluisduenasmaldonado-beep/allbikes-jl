@@ -1,74 +1,124 @@
 <form class="reservation-form" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
   <fieldset class="form-group" [attr.aria-invalid]="invalido('services')">
-    <legend>Servicios</legend>
+    <legend>¿Qué necesita tu bici?</legend>
     <div class="servicios">
       @for (servicio of ficha().servicios; track servicio.nombre) {
         <label class="check">
           <input
             type="checkbox"
             [checked]="estaMarcado(servicio.nombre)"
-            (change)="marcarServicio(servicio.nombre, $any($event.target).checked)" />
-          {{ servicio.nombre }}
+            (change)="marcarServicio(servicio.nombre, $any($event.target).checked)"
+          />
+          <span class="check__nombre">{{ servicio.nombre }}</span>
+          @if (servicio.desde) {
+            <span class="muted check__precio">{{ servicio.desde | pesos }}</span>
+          }
         </label>
       }
     </div>
     @if (invalido('services')) {
       <p class="field-error">Selecciona al menos un servicio.</p>
     }
+    <p class="estimado" aria-live="polite">
+      @if (estimado().desde) {
+        <span>Estimado: desde <strong>{{ estimado().desde | pesos }}</strong></span>
+      }
+      @if (estimado().minutos) {
+        <span class="muted">{{ estimado().minutos | duracion }} de trabajo</span>
+      }
+    </p>
   </fieldset>
 
-  <div class="form-row">
+  <fieldset class="form-group">
+    <legend>¿Cuándo la traes?</legend>
+    <div class="form-row">
+      <label>
+        Fecha
+        <input
+          type="date"
+          formControlName="date"
+          [min]="fechaMinima"
+          [attr.aria-invalid]="invalido('date')"
+        />
+        @if (invalido('date')) {
+          <span class="field-error">Selecciona una fecha.</span>
+        }
+      </label>
+      <label>
+        Hora (opcional)
+        <input type="time" formControlName="time" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="form-group form-group--campos">
+    <legend>Tus datos</legend>
+    <div class="form-row">
+      <label>
+        Nombre
+        <input
+          type="text"
+          formControlName="name"
+          autocomplete="name"
+          maxlength="100"
+          [attr.aria-invalid]="invalido('name')"
+        />
+        @if (invalido('name')) {
+          <span class="field-error">Escribe tu nombre.</span>
+        }
+      </label>
+      <label>
+        Teléfono
+        <input
+          type="tel"
+          formControlName="phone"
+          autocomplete="tel"
+          maxlength="20"
+          [attr.aria-invalid]="invalido('phone')"
+        />
+        @if (invalido('phone')) {
+          <span class="field-error">Escribe tu teléfono.</span>
+        }
+      </label>
+    </div>
+
     <label>
-      Fecha
-      <input type="date" formControlName="date" [min]="fechaMinima" [attr.aria-invalid]="invalido('date')" />
-      @if (invalido('date')) {
-        <span class="field-error">Selecciona una fecha.</span>
+      Correo electrónico
+      <input
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        maxlength="100"
+        [attr.aria-invalid]="invalido('email')"
+      />
+      @if (invalido('email')) {
+        <span class="field-error">Escribe un correo válido.</span>
       }
     </label>
-    <label>
-      Hora (opcional)
-      <input type="time" formControlName="time" />
-    </label>
-  </div>
 
-  <div class="form-row">
     <label>
-      Nombre
-      <input type="text" formControlName="name" autocomplete="name" maxlength="100" [attr.aria-invalid]="invalido('name')" />
-      @if (invalido('name')) {
-        <span class="field-error">Escribe tu nombre.</span>
-      }
+      Notas (opcional)
+      <textarea formControlName="notes" rows="3" maxlength="1000"></textarea>
     </label>
-    <label>
-      Teléfono
-      <input type="tel" formControlName="phone" autocomplete="tel" maxlength="20" [attr.aria-invalid]="invalido('phone')" />
-      @if (invalido('phone')) {
-        <span class="field-error">Escribe tu teléfono.</span>
-      }
-    </label>
-  </div>
-
-  <label>
-    Correo electrónico
-    <input type="email" formControlName="email" autocomplete="email" maxlength="100" [attr.aria-invalid]="invalido('email')" />
-    @if (invalido('email')) {
-      <span class="field-error">Escribe un correo válido.</span>
-    }
-  </label>
-
-  <label>
-    Notas (opcional)
-    <textarea formControlName="notes" rows="3" maxlength="1000"></textarea>
-  </label>
+  </fieldset>
 
   <div class="actions">
-    <button type="submit" class="btn btn--accent" [disabled]="enviando()">
-      {{ enviando() ? 'Enviando…' : 'Reservar' }}
+    <button type="submit" class="btn btn--accent btn--grande" [disabled]="enviando()">
+      {{ enviando() ? 'Enviando…' : 'Reservar cita' }}
     </button>
   </div>
 
-  <p class="form-msg" [class.form-msg--ok]="aviso()?.tipo === 'ok'" [class.form-msg--error]="aviso()?.tipo === 'error'" role="status" aria-live="polite">
+  <p
+    class="form-msg"
+    [class.form-msg--ok]="aviso()?.tipo === 'ok'"
+    [class.form-msg--error]="aviso()?.tipo === 'error'"
+    role="status"
+    aria-live="polite"
+  >
     {{ aviso()?.texto }}
   </p>
-  <ng-container [ngComponentOutlet]="avisoVersion" [ngComponentOutletInputs]="{ enviado: aviso()?.tipo === 'ok', seccion: 'reservas' }" />
+  <ng-container
+    [ngComponentOutlet]="avisoVersion"
+    [ngComponentOutletInputs]="{ enviado: aviso()?.tipo === 'ok', seccion: 'reservas' }"
+  />
 </form>

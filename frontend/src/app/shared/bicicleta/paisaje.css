@@ -1,0 +1,45 @@
+:host,
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* La sierra se aclara con la distancia y toma el tono de la marca. */
+.sierra--lejana {
+  fill: color-mix(in srgb, var(--primary) 34%, var(--bg));
+}
+.sierra--media {
+  fill: color-mix(in srgb, var(--primary) 21%, var(--bg));
+}
+.sierra--cercana {
+  fill: color-mix(in srgb, var(--primary) 10%, var(--bg));
+}
+.tronco {
+  fill: #2f2b27;
+}
+.hoja {
+  fill: #8d9a86;
+  stroke: #5f6b5b;
+  stroke-width: 1.5;
+}
+.tallo {
+  fill: none;
+  stroke: #8d9a86;
+  stroke-width: 3;
+}
+.flor {
+  fill: #e6c65c;
+}
+.via {
+  fill: #26292c;
+}
+.linea {
+  fill: none;
+  stroke: #d9d5c8;
+  stroke-width: 5;
+  stroke-dasharray: 70 46;
+}
+.sombra {
+  fill: #101112;
+}

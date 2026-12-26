@@ -61,8 +61,21 @@ src/
 `src/negocio/ficha.ts` es la única fuente de la marca. `NegocioService` la entrega a las pantallas y
 convierte el color principal en variables CSS, con variantes que cumplen el contraste WCAG AA.
 `scripts/ficha.mjs` la valida antes de compilar y escribe el título y la descripción en `index.html`,
-porque los buscadores y WhatsApp los leen sin ejecutar Angular. Una prueba falla si el nombre del
+porque los buscadores y WhatsApp los leen sin ejecutar Angular; también pinta el icono de la pestaña. Una prueba falla si el nombre del
 negocio aparece fuera de la ficha. El backend no la necesita: guarda los servicios por su nombre.
+
+### Ilustraciones
+
+Los dibujos son propios y están en `src/app/shared/bicicleta/`. Son SVG dentro de la página, no archivos
+aparte, para que tomen las variables de color de la marca. `bicicleta.svg` es un solo dibujo con dos usos:
+completo en la portada (`paisaje`) y de cerca en cada servicio (`detalle-pieza`), donde se resalta la
+`pieza` que indica la ficha.
+
+### Resumen del día
+
+El panel abre en `/admin/resumen`. `core/utils/resumen.ts` lo calcula con los listados de reservas y
+órdenes que ya entrega la API, así que no hay una ruta nueva en el servidor. Sus enlaces abren cada listado
+filtrado con `?estado=`.
 
 ### Demostración
 
@@ -84,6 +97,7 @@ el navegador y las piezas propias de la demo: barra, avisos, entrada sin contras
 | SQL directo en lugar de un ORM | El modelo es pequeño y las consultas quedan a la vista |
 | El backend sirve el frontend compilado | Un solo dominio: sin CORS y con un único proceso que instalar |
 | Ficha en un archivo y no en la base | La cambia quien instala, queda en el historial y se revisa al compilar |
+| Ilustraciones en código y no fotos | Cambian de color con la marca, pesan pocos KB y no dependen de licencias |
 | Pruebas de la API con MySQL simulado | Corren en segundos y sin instalar una base, también en la CI |
 | Fechas como texto `AAAA-MM-DD` | Evita que la zona horaria cambie el día de una reserva |
 | `asyncHandler` aunque Express 5 ya capture errores | Deja explícito qué controladores son asíncronos |

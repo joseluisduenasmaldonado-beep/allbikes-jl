@@ -1,6 +1,7 @@
 import { ColoresNegocio } from '../../../negocio/negocio.model';
 
-const FONDO = '#131315';
+/** El fondo más claro sobre el que hay texto: --surface en styles.css. */
+const FONDO = '#202326';
 const NEGRO = '#0b0b0d';
 const BLANCO = '#ffffff';
 /** Contraste mínimo de WCAG AA para texto normal. */

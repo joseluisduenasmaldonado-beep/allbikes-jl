@@ -1,11 +1,14 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { mensajeDeError } from '../../core/models/api.model';
+import { DuracionPipe, PesosPipe } from '../../core/pipes/formato.pipes';
 import { NegocioService } from '../../core/services/negocio.service';
 import { ReservasService } from '../../core/services/reservas.service';
 import { ServicioSeleccionadoService } from '../../core/services/servicio-seleccionado.service';
 import { VERSION } from '../../core/services/version.token';
+import { fechaIso } from '../../core/utils/fecha';
 
 interface Aviso {
   tipo: 'ok' | 'error';
@@ -16,16 +19,9 @@ function alMenosUno(control: AbstractControl<string[]>): ValidationErrors | null
   return control.value.length > 0 ? null : { required: true };
 }
 
-/** Fecha local de hoy en formato AAAA-MM-DD, para el mínimo del selector de fecha. */
-function hoyIso(): string {
-  const d = new Date();
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 10);
-}
-
 @Component({
   selector: 'app-reservas',
-  imports: [NgComponentOutlet, ReactiveFormsModule],
+  imports: [NgComponentOutlet, ReactiveFormsModule, PesosPipe, DuracionPipe],
   templateUrl: './reservas.html',
   styleUrl: './reservas.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +32,7 @@ export class ReservasComponent {
   private readonly fb = inject(NonNullableFormBuilder);
 
   protected readonly ficha = inject(NegocioService).ficha;
-  protected readonly fechaMinima = hoyIso();
+  protected readonly fechaMinima = fechaIso();
   protected readonly avisoVersion = inject(VERSION).piezas.avisoFormulario ?? null;
   protected readonly enviando = signal(false);
   protected readonly aviso = signal<Aviso | null>(null);
@@ -49,6 +45,19 @@ export class ReservasComponent {
     phone: ['', [Validators.required, Validators.maxLength(20)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
     notes: ['', Validators.maxLength(1000)],
+  });
+
+  private readonly elegidos = toSignal(this.form.controls.services.valueChanges, {
+    initialValue: [],
+  });
+
+  /** Suma de lo elegido. Si a algún servicio le falta un dato, ese total no se muestra. */
+  protected readonly estimado = computed(() => {
+    const elegidos = this.elegidos();
+    const servicios = this.ficha().servicios.filter((s) => elegidos.includes(s.nombre));
+    const sumar = (campo: 'desde' | 'minutos') =>
+      servicios.every((s) => s[campo]) ? servicios.reduce((n, s) => n + s[campo]!, 0) : 0;
+    return { desde: sumar('desde'), minutos: sumar('minutos') };
   });
 
   constructor() {
