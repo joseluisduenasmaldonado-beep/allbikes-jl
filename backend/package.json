@@ -43,7 +43,7 @@
       "<rootDir>/tests/setup-env.js"
     ]
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN ../LICENSE",
   "overrides": {
     "glob": "^14.0.6",
     "minimatch": "^11.0.8"
