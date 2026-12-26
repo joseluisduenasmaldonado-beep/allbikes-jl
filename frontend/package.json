@@ -2,12 +2,21 @@
   "name": "allbikes-frontend",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "license": "SEE LICENSE IN ../LICENSE",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "ng": "ng",
+    "ficha": "node scripts/ficha.mjs aplicar",
+    "prestart": "npm run ficha",
     "start": "ng serve",
+    "prebuild": "npm run ficha",
     "build": "ng build",
+    "postbuild": "node scripts/ficha.mjs comprobar",
     "watch": "ng build --watch --configuration development",
+    "pretest": "node --test scripts/ficha.test.mjs",
     "test": "ng test --watch=false"
   },
   "dependencies": {

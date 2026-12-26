@@ -1,7 +1,7 @@
 <main class="admin-entrar">
   <form class="reservation-form admin-entrar__form" [formGroup]="form" (ngSubmit)="entrar()" novalidate aria-labelledby="titulo-entrar">
     <h1 id="titulo-entrar" class="admin-entrar__titulo">Panel del taller</h1>
-    <p class="muted">Entra con tu correo y contraseña de All Bikes JL.</p>
+    <p class="muted">Entra con tu correo y contraseña de {{ ficha().nombre }}.</p>
 
     @if (motivo() === 'caducada') {
       <p class="form-msg form-msg--error" role="status">Tu sesión terminó. Vuelve a entrar.</p>

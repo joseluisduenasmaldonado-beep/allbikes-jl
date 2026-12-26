@@ -2,9 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { NEGOCIO } from '../../../negocio/ficha';
 import { Acceso, Sesion } from '../models/admin.model';
 
-const CLAVE_ALMACEN = 'allbikes.sesion';
+const CLAVE_ALMACEN = `${NEGOCIO.id}.sesion`;
 
 /**
  * Sesión del panel de administración.

@@ -49,8 +49,23 @@
   clip: auto;
   padding: 0.5rem 1rem;
   background: var(--primary);
-  color: #000;
+  color: var(--on-primary);
   z-index: 200;
+}
+
+.contacto-directo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 0 0 1.5rem;
+}
+
+.contacto-directo dt {
+  color: var(--muted);
+}
+
+.contacto-directo dd {
+  margin: 0;
 }
 
 .footer__link {
@@ -60,5 +75,5 @@
 
 .footer__link:hover,
 .footer__link:focus-visible {
-  color: var(--accent);
+  color: var(--accent-text);
 }

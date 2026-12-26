@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { SERVICIOS } from '../../core/data/servicios';
 import { mensajeDeError } from '../../core/models/api.model';
+import { NegocioService } from '../../core/services/negocio.service';
 import { ReservasService } from '../../core/services/reservas.service';
 import { ServicioSeleccionadoService } from '../../core/services/servicio-seleccionado.service';
 
@@ -33,7 +33,7 @@ export class ReservasComponent {
   private readonly seleccionado = inject(ServicioSeleccionadoService);
   private readonly fb = inject(NonNullableFormBuilder);
 
-  protected readonly servicios = SERVICIOS;
+  protected readonly ficha = inject(NegocioService).ficha;
   protected readonly fechaMinima = hoyIso();
   protected readonly enviando = signal(false);
   protected readonly aviso = signal<Aviso | null>(null);
