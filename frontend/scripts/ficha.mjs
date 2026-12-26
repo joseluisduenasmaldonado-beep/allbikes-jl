@@ -5,7 +5,7 @@
  *   node scripts/ficha.mjs aplicar     valida la ficha y actualiza src/index.html (antes de compilar)
  *   node scripts/ficha.mjs comprobar   revisa que las imágenes llegaron a dist/ (después de compilar)
  */
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NEGOCIO } from '../src/negocio/ficha.ts';
@@ -70,8 +70,17 @@ function aplicar() {
   console.log(`✔ Ficha de ${NEGOCIO.nombre} lista.`);
 }
 
-function comprobar() {
-  const dist = join(RAIZ, 'dist/frontend/browser');
+/** Texto que solo existe en el código de la demo (src/demo/almacen-demo.ts). */
+export const MARCA_DEMO = 'demo-navegador';
+
+export function contieneDemo(carpeta) {
+  return readdirSync(carpeta)
+    .filter((archivo) => archivo.endsWith('.js'))
+    .some((archivo) => readFileSync(join(carpeta, archivo), 'utf8').includes(MARCA_DEMO));
+}
+
+/** Falla si a la compilación le faltan las imágenes de la ficha o el icono. */
+export function comprobarImagenes(dist) {
   const sinCopiar = [
     ...faltantes(archivosDeLaFicha(NEGOCIO), join(dist, 'assets')).map((a) => `assets/${a}`),
     ...faltantes(['favicon.ico'], dist),
@@ -84,6 +93,13 @@ function comprobar() {
     );
   }
   console.log('✔ Imágenes incluidas en la compilación.');
+}
+
+function comprobar() {
+  const dist = join(RAIZ, 'dist/frontend/browser');
+  comprobarImagenes(dist);
+  if (contieneDemo(dist))
+    throw new Error('La versión instalada contiene código de la demostración.');
 }
 
 const ordenes = { aplicar, comprobar };

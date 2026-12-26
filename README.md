@@ -6,6 +6,9 @@ y un **panel de administración** para gestionar reservas, clientes, bicicletas 
 
 Proyecto del programa ADSO (Análisis y Desarrollo de Software).
 
+**[Probar la demostración](https://joseluisduenasmaldonado-beep.github.io/allbikes-jl/)**: página y panel con datos
+de ejemplo, sin instalar nada ni registrarse.
+
 ## Tecnologías
 
 | Capa | Tecnología |
@@ -25,8 +28,9 @@ allbikes-jl/
 │   └── tests/        pruebas de API, sesión, seguridad y validadores
 ├── frontend/         Angular
 │   ├── src/negocio/  ficha del negocio: nombre, colores, servicios y contacto
+│   ├── src/demo/     demostración: responde como la API con datos en el navegador
 │   ├── src/app/      core/ (servicios, sesión), features/ (inicio, reservas, contacto, admin), shared/
-│   └── scripts/      valida la ficha y comprueba la compilación
+│   └── scripts/      valida la ficha, comprueba la compilación y prepara la demostración
 ├── database/         schema.sql, seed.sql y migrations/
 └── docs/             arquitectura y decisiones
 ```
@@ -108,6 +112,16 @@ cd ../backend && npm start   # http://localhost:3000 (página + API)
 Al arrancar, el backend comprueba la conexión a MySQL y, si falla, explica la causa
 (servicio apagado, credenciales, base inexistente, puerto ocupado) en lugar de quedarse a medias.
 
+### Demostración
+
+```bash
+cd frontend
+npm run start:demo          # http://localhost:4200/allbikes-jl/ (no necesita backend ni MySQL)
+npm run build:demo          # dist/demo/browser, lo que se publica en GitHub Pages
+```
+
+GitHub Actions la publica cuando cambia `main` y todas las pruebas pasan.
+
 ## Seguridad
 
 - Cabeceras con [helmet](https://helmetjs.github.io/): Content-Security-Policy (solo recursos propios
@@ -174,7 +188,7 @@ Los errores responden `{ "error": "mensaje" }` con el código HTTP correspondien
 
 ```bash
 cd backend  && npm test && npm run lint    # Jest + Supertest (sin base de datos: MySQL se simula)
-cd frontend && npm test && npm run build   # Vitest
+cd frontend && npm test && npm run build   # Vitest y pruebas de los scripts
 ```
 
 GitHub Actions ejecuta ambos en cada push y pull request.

@@ -44,3 +44,28 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run build
       - run: npm test
+      - run: npm run build:demo
+      - name: Guardar la demostración para publicarla
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist/demo/browser
+
+  # Publica la demostración en GitHub Pages solo desde main y si todo lo anterior pasó.
+  # Requiere Settings > Pages > Source: GitHub Actions.
+  publicar-demo:
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@v5

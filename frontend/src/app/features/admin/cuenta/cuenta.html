@@ -3,32 +3,36 @@
 </div>
 <p class="muted">{{ usuario()?.nombre }} · {{ usuario()?.email }}</p>
 
-<form class="reservation-form admin-form" [formGroup]="form" (ngSubmit)="cambiar()" novalidate aria-labelledby="titulo-clave">
-  <h2 id="titulo-clave" class="admin-form__titulo">Cambiar contraseña</h2>
-  <!-- Campo oculto con el usuario: ayuda a los gestores de contraseñas a guardar la nueva. -->
-  <input type="email" class="sr-only" autocomplete="username" [value]="usuario()?.email ?? ''" readonly tabindex="-1" aria-hidden="true" />
-  <label>
-    Contraseña actual
-    <input type="password" formControlName="actual" autocomplete="current-password" />
-  </label>
-  <div class="form-row">
+@if (claveVersion) {
+  <ng-container [ngComponentOutlet]="claveVersion" />
+} @else {
+  <form class="reservation-form admin-form" [formGroup]="form" (ngSubmit)="cambiar()" novalidate aria-labelledby="titulo-clave">
+    <h2 id="titulo-clave" class="admin-form__titulo">Cambiar contraseña</h2>
+    <!-- Campo oculto con el usuario: ayuda a los gestores de contraseñas a guardar la nueva. -->
+    <input type="email" class="sr-only" autocomplete="username" [value]="usuario()?.email ?? ''" readonly tabindex="-1" aria-hidden="true" />
     <label>
-      Contraseña nueva (mínimo 12 caracteres)
-      <input type="password" formControlName="nueva" autocomplete="new-password" minlength="12" />
+      Contraseña actual
+      <input type="password" formControlName="actual" autocomplete="current-password" />
     </label>
-    <label>
-      Repite la nueva
-      <input type="password" formControlName="repetir" autocomplete="new-password" />
-    </label>
-  </div>
-  <p class="muted">Consejo: una frase de varias palabras es más fácil de recordar y más difícil de adivinar.</p>
-  <div class="actions">
-    <button type="submit" class="btn btn--accent" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Cambiar contraseña' }}</button>
-  </div>
-  <p class="form-msg" [class.form-msg--ok]="aviso()?.tipo === 'ok'" [class.form-msg--error]="aviso()?.tipo === 'error'" role="status" aria-live="polite">
-    {{ aviso()?.texto }}
-  </p>
-</form>
+    <div class="form-row">
+      <label>
+        Contraseña nueva (mínimo 12 caracteres)
+        <input type="password" formControlName="nueva" autocomplete="new-password" minlength="12" />
+      </label>
+      <label>
+        Repite la nueva
+        <input type="password" formControlName="repetir" autocomplete="new-password" />
+      </label>
+    </div>
+    <p class="muted">Consejo: una frase de varias palabras es más fácil de recordar y más difícil de adivinar.</p>
+    <div class="actions">
+      <button type="submit" class="btn btn--accent" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Cambiar contraseña' }}</button>
+    </div>
+    <p class="form-msg" [class.form-msg--ok]="aviso()?.tipo === 'ok'" [class.form-msg--error]="aviso()?.tipo === 'error'" role="status" aria-live="polite">
+      {{ aviso()?.texto }}
+    </p>
+  </form>
+}
 
 <section aria-labelledby="titulo-accesos">
   <h2 id="titulo-accesos">Últimos intentos de entrada</h2>

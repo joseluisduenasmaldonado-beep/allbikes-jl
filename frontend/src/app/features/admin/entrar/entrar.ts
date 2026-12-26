@@ -1,18 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { mensajeDeError } from '../../../core/models/api.model';
 import { NegocioService } from '../../../core/services/negocio.service';
 import { SesionService } from '../../../core/services/sesion.service';
-
-/** Solo se vuelve a rutas internas del panel (evita redirecciones abiertas a otros sitios). */
-function destinoSeguro(volver: string | undefined): string {
-  return volver && /^\/admin(\/|$|\?)/.test(volver) && !volver.startsWith('/admin/entrar') ? volver : '/admin';
-}
+import { VERSION } from '../../../core/services/version.token';
+import { destinoSeguro } from '../../../core/utils/rutas';
 
 @Component({
   selector: 'app-entrar',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [NgComponentOutlet, ReactiveFormsModule, RouterLink],
   templateUrl: './entrar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -26,6 +24,8 @@ export class EntrarComponent implements OnInit {
   readonly motivo = input<string>();
 
   protected readonly ficha = inject(NegocioService).ficha;
+  protected readonly destino = computed(() => destinoSeguro(this.volver()));
+  protected readonly entradaVersion = inject(VERSION).piezas.entrada ?? null;
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly form = this.fb.group({
@@ -34,7 +34,7 @@ export class EntrarComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    if (this.sesion.activa()) void this.router.navigateByUrl(destinoSeguro(this.volver()));
+    if (this.sesion.activa()) void this.router.navigateByUrl(this.destino());
   }
 
   protected entrar(): void {
@@ -49,7 +49,7 @@ export class EntrarComponent implements OnInit {
     this.sesion.entrar(email, password).subscribe({
       next: () => {
         this.enviando.set(false);
-        void this.router.navigateByUrl(destinoSeguro(this.volver()));
+        void this.router.navigateByUrl(this.destino());
       },
       error: (err: unknown) => {
         this.enviando.set(false);

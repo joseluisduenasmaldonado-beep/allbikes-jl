@@ -1,9 +1,11 @@
+import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { mensajeDeError } from '../../core/models/api.model';
 import { NegocioService } from '../../core/services/negocio.service';
 import { ReservasService } from '../../core/services/reservas.service';
 import { ServicioSeleccionadoService } from '../../core/services/servicio-seleccionado.service';
+import { VERSION } from '../../core/services/version.token';
 
 interface Aviso {
   tipo: 'ok' | 'error';
@@ -23,7 +25,7 @@ function hoyIso(): string {
 
 @Component({
   selector: 'app-reservas',
-  imports: [ReactiveFormsModule],
+  imports: [NgComponentOutlet, ReactiveFormsModule],
   templateUrl: './reservas.html',
   styleUrl: './reservas.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +37,7 @@ export class ReservasComponent {
 
   protected readonly ficha = inject(NegocioService).ficha;
   protected readonly fechaMinima = hoyIso();
+  protected readonly avisoVersion = inject(VERSION).piezas.avisoFormulario ?? null;
   protected readonly enviando = signal(false);
   protected readonly aviso = signal<Aviso | null>(null);
 

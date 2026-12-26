@@ -1,4 +1,4 @@
-<a class="sr-only skip-link" href="#contenido-panel">Saltar al contenido</a>
+<a class="sr-only skip-link" href="#contenido-panel" (click)="saltar($event, contenido)">Saltar al contenido</a>
 <header class="site-header">
   <div class="container header-inner admin-cabecera">
     <a class="brand" routerLink="/admin"><span class="marca">{{ ficha().nombre }}</span> · Panel</a>
@@ -18,6 +18,6 @@
   </div>
 </header>
 
-<main id="contenido-panel" class="container section admin-contenido">
+<main #contenido id="contenido-panel" tabindex="-1" class="container section admin-contenido">
   <router-outlet />
 </main>

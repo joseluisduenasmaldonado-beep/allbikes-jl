@@ -70,4 +70,5 @@
   <p class="form-msg" [class.form-msg--ok]="aviso()?.tipo === 'ok'" [class.form-msg--error]="aviso()?.tipo === 'error'" role="status" aria-live="polite">
     {{ aviso()?.texto }}
   </p>
+  <ng-container [ngComponentOutlet]="avisoVersion" [ngComponentOutletInputs]="{ enviado: aviso()?.tipo === 'ok', seccion: 'reservas' }" />
 </form>
