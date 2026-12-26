@@ -1,0 +1,65 @@
+.ventana {
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.ventana::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.ventana h2,
+.ventana p {
+  margin: 0;
+}
+
+.colores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.reservation-form .color {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.reservation-form .color input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.color:has(input:checked) {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.color:has(input:focus-visible) {
+  outline: 3px dashed var(--text);
+  outline-offset: 3px;
+}
+
+.reservation-form .otro {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.reservation-form .otro input {
+  width: 3.5rem;
+  padding: 0.25rem;
+}

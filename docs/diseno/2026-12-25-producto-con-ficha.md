@@ -98,7 +98,7 @@ no borrar lo que tiene registros dependientes. Los mensajes de error son los del
   el panel.
 - **Probar el panel:** entra con un usuario ficticio. Hay clientes, bicicletas, órdenes y reservas
   de ejemplo con fechas cercanas al día de la visita.
-- **Pruébalo con tu negocio:** pide nombre y color, y cambia la página y el panel al momento. Solo
+- **Pruébalo con tu negocio:** pide nombre, ciudad y color, y cambia la página y el panel al momento. Solo
   se guarda en ese navegador. El color del texto se ajusta para que siempre se lea.
 - **Reiniciar:** vuelve a los datos y la marca iniciales.
 - **Mi cuenta:** en la demo explica que la contraseña se cambia en la versión instalada.
