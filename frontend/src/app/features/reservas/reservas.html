@@ -2,7 +2,7 @@
   <fieldset class="form-group" [attr.aria-invalid]="invalido('services')">
     <legend>Servicios</legend>
     <div class="servicios">
-      @for (servicio of servicios; track servicio.nombre) {
+      @for (servicio of ficha().servicios; track servicio.nombre) {
         <label class="check">
           <input
             type="checkbox"

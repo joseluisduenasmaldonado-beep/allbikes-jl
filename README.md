@@ -24,7 +24,9 @@ allbikes-jl/
 │   ├── scripts/      migraciones y usuarios del panel
 │   └── tests/        pruebas de API, sesión, seguridad y validadores
 ├── frontend/         Angular
-│   └── src/app/      core/ (servicios, sesión), features/ (inicio, reservas, contacto, admin), shared/
+│   ├── src/negocio/  ficha del negocio: nombre, colores, servicios y contacto
+│   ├── src/app/      core/ (servicios, sesión), features/ (inicio, reservas, contacto, admin), shared/
+│   └── scripts/      valida la ficha y comprueba la compilación
 ├── database/         schema.sql, seed.sql y migrations/
 └── docs/             arquitectura y decisiones
 ```
@@ -33,7 +35,7 @@ El detalle de cada capa y el porqué de las decisiones están en [docs/ARQUITECT
 
 ## Requisitos
 
-- Node.js 22 o superior
+- Node.js 22.18 o superior
 - MySQL 8
 
 ## Instalación
@@ -181,6 +183,17 @@ GitHub Actions ejecuta ambos en cada push y pull request.
 
 - Antes de publicar en internet: HTTPS, usuario de MySQL con permisos mínimos y respaldos (ver [SECURITY.md](SECURITY.md)).
 - Paginación en los listados del panel.
+
+## Usarlo con otro negocio
+
+El nombre, los textos, los colores, las imágenes, los servicios y el contacto están en un solo archivo:
+[`frontend/src/negocio/ficha.ts`](frontend/src/negocio/ficha.ts).
+
+1. Edita la ficha. Los datos opcionales que dejes vacíos no se muestran.
+2. Copia las imágenes en `frontend/src/assets/`.
+3. Ejecuta `npm run build` en `frontend/`. Si algo está mal, dice qué corregir y no compila.
+
+Los colores se ajustan solos para que el texto siempre se lea sobre el fondo oscuro.
 
 ## Autor
 

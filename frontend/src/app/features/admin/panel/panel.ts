@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NegocioService } from '../../../core/services/negocio.service';
 import { SesionService } from '../../../core/services/sesion.service';
 
 /** Marco del panel: menú de secciones, usuario y botón para salir. */
@@ -13,6 +14,7 @@ export class PanelComponent {
   private readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
 
+  protected readonly ficha = inject(NegocioService).ficha;
   protected readonly usuario = this.sesion.usuario;
   protected readonly secciones = [
     { ruta: 'reservas', texto: 'Reservas' },

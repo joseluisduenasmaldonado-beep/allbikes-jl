@@ -4,9 +4,12 @@
   --surface: #141416;
   --muted: #9aa0a6;
   --text: #e6e7e8;
+  /* Colores de la marca: NegocioService los reemplaza con los de src/negocio/ficha.ts. */
   --primary: #ff7a18;
-  --primary-600: #e65a00;
   --accent: #ff9a3c;
+  --on-primary: #0b0b0d;
+  --primary-text: var(--primary);
+  --accent-text: var(--accent);
   --glass: rgba(255,255,255,0.03);
   --shadow-1: 0 6px 18px rgba(2,6,23,0.6);
   --shadow-2: 0 12px 36px rgba(2,6,23,0.65);
@@ -25,8 +28,8 @@ html,body{height:100%}
 body{
   margin:0;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-  background: radial-gradient(1200px 600px at 10% 10%, rgba(255,122,24,0.06), transparent 8%),
-              radial-gradient(900px 400px at 90% 90%, rgba(230,90,0,0.04), transparent 10%),
+  background: radial-gradient(1200px 600px at 10% 10%, color-mix(in srgb, var(--primary) 6%, transparent), transparent 8%),
+              radial-gradient(900px 400px at 90% 90%, color-mix(in srgb, var(--primary) 4%, transparent), transparent 10%),
               var(--bg);
   color:var(--text);
   -webkit-font-smoothing:antialiased;
@@ -70,15 +73,18 @@ body{
 }
 .brand{
   font-weight:var(--fw-bold);
-  color:var(--primary);
+  color:var(--primary-text);
   text-decoration:none;
   font-size:1.125rem;
   letter-spacing:0.2px;
-  background:linear-gradient(90deg, var(--primary), var(--accent));
+  background:linear-gradient(90deg, var(--primary-text), var(--accent-text));
   -webkit-background-clip:text;
   background-clip:text;
   color:transparent;
 }
+.brand__logo{display:block;height:2rem;width:auto}
+/* El nombre del negocio se escribe normal en la ficha y se muestra en mayúsculas. */
+.marca{text-transform:uppercase}
 .nav__list{
   list-style:none;
   margin:0;
@@ -98,7 +104,7 @@ body{
 .nav__link:hover,
 .nav__link:focus{
   color:var(--text);
-  background:linear-gradient(90deg, rgba(255,122,24,0.12), rgba(255,154,60,0.06));
+  background:linear-gradient(90deg, color-mix(in srgb, var(--primary) 12%, transparent), color-mix(in srgb, var(--accent) 6%, transparent));
   transform:translateY(-1px);
   outline:none;
 }
@@ -118,16 +124,10 @@ body{
   transition:all var(--transition);
   text-decoration:none;
 }
-.btn:focus{outline:3px solid rgba(255,122,24,0.12);outline-offset:2px}
-.btn--primary{
-  background:linear-gradient(180deg,var(--primary),var(--primary-600));
-  color:#0b0b0d;
-  box-shadow:0 8px 26px rgba(230,90,0,0.12);
-  border-radius:10px;
-}
+.btn:focus{outline:3px solid color-mix(in srgb, var(--primary) 12%, transparent);outline-offset:2px}
 .btn--accent{
-  background:linear-gradient(180deg,var(--accent),#ff7a18);
-  color:#0b0b0d;
+  background:linear-gradient(180deg,var(--accent),var(--primary));
+  color:var(--on-primary);
   border-radius:10px;
 }
 
@@ -269,7 +269,7 @@ body{
   width:48px;
   border-radius:6px;
   margin-bottom:.75rem;
-  background:linear-gradient(90deg,var(--primary),var(--accent));
+  background:linear-gradient(90deg, var(--primary-text), var(--accent-text));
 }
 
 /* Aside */
@@ -321,7 +321,7 @@ body{
 .nav--open .nav__list{flex-direction:column;gap:.5rem}
 
 /* Pequeños detalles visuales */
-a{color:var(--primary)}
+a{color:var(--primary-text)}
 img{max-width:100%;height:auto;border-radius:8px}
 hr{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.03),transparent);margin:2rem 0}
 
@@ -352,7 +352,7 @@ hr{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255
   font:inherit;
 }
 .reservation-form input:focus-visible,
-.reservation-form textarea:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.reservation-form textarea:focus-visible{outline:2px solid var(--primary-text);outline-offset:1px}
 .reservation-form [aria-invalid="true"]{border-color:#ff6b6b}
 .reservation-form label{display:grid;gap:.35rem}
 .form-group{border:0;padding:0;margin:0}
@@ -365,7 +365,7 @@ hr{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255
 .muted{color:var(--muted)}
 .field-error{color:#ff8a8a;font-size:.85rem}
 .form-msg{min-height:1.2rem;margin:0;color:var(--muted)}
-.form-msg--ok{color:var(--primary)}
+.form-msg--ok{color:var(--primary-text)}
 .form-msg--error{color:#ff8a8a}
 
 /* --- Modal de servicio --- */
@@ -391,7 +391,7 @@ hr{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255
 .service-modal__close{
   background:transparent;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer;float:right;
 }
-.service-modal__title{margin-top:0;color:var(--primary)}
+.service-modal__title{margin-top:0;color:var(--primary-text)}
 .service-modal__body{color:var(--muted)}
 .service-modal__actions{display:flex;gap:.75rem;margin-top:1rem;}
 
@@ -399,7 +399,7 @@ hr{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255
 .nav__link.is-active{
   color:var(--text);
   font-weight:700;
-  box-shadow:inset 0 -3px 0 linear-gradient(90deg,var(--primary),var(--accent));
+  box-shadow:inset 0 -3px 0 linear-gradient(90deg, var(--primary-text), var(--accent-text));
 }
 
 /* Ajustes móviles para formularios */
@@ -474,17 +474,17 @@ hr{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255
   cursor: pointer;
 }
 .card--clickable:hover {
-  border-color: rgba(255, 122, 24, 0.3);
-  background: linear-gradient(180deg, rgba(255,122,24,0.06), rgba(255,122,24,0.02));
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, transparent), color-mix(in srgb, var(--primary) 2%, transparent));
 }
 .card--clickable:focus {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--primary-text);
   outline-offset: 2px;
 }
 .card__cta {
   display: inline-block;
   margin-top: 0.5rem;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.9rem;
   font-weight: var(--fw-medium);
 }
@@ -504,19 +504,19 @@ hr{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255
 .reservation-form select:focus-visible,
 .admin-filtros select:focus-visible,
 .admin-filtros input:focus-visible,
-.admin-item__acciones select:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.admin-item__acciones select:focus-visible{outline:2px solid var(--primary-text);outline-offset:1px}
 .btn:not(.btn--accent){border-color:rgba(255,255,255,0.14)}
-.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn:focus-visible{outline:2px solid var(--primary-text);outline-offset:2px}
 .btn--peligro{background:#b3261e;color:#fff;border-color:#b3261e}
 .btn--peligro:hover{background:#8c1d18}
 
 .admin-entrar{min-height:100vh;display:grid;place-items:center;padding:1.25rem}
 .admin-entrar__form{width:min(420px,100%);padding:1.5rem;border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-1)}
-.admin-entrar__titulo{margin:0;color:var(--primary)}
+.admin-entrar__titulo{margin:0;color:var(--primary-text)}
 
 .admin-cabecera{flex-wrap:wrap;gap:.75rem}
 .admin-menu{display:flex;flex-wrap:wrap;gap:.25rem .75rem;list-style:none;margin:0;padding:0}
-.admin-menu__activo{color:var(--primary);text-decoration:underline;text-underline-offset:4px}
+.admin-menu__activo{color:var(--primary-text);text-decoration:underline;text-underline-offset:4px}
 .admin-usuario{display:flex;align-items:center;gap:.75rem}
 .admin-contenido{display:grid;gap:1rem}
 
@@ -530,11 +530,11 @@ hr{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255
 .admin-lista{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,0.06)}
 .admin-item{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem;padding:.9rem 0;border-bottom:1px solid rgba(255,255,255,0.06)}
 .admin-item__principal{display:grid;gap:.2rem;min-width:min(100%,280px);flex:1 1 320px}
-.admin-item__nombre{color:var(--primary)}
+.admin-item__nombre{color:var(--primary-text)}
 .admin-item__texto,.admin-item__notas{margin:.2rem 0;white-space:pre-line}
 .admin-item__notas{font-style:italic;color:var(--muted)}
 .admin-item__fecha{font-size:.85rem}
-.admin-item__enlace{color:var(--accent)}
+.admin-item__enlace{color:var(--accent-text)}
 .admin-item__acciones{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
 .confirmar{display:inline-flex;gap:.5rem}
 

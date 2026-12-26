@@ -2,7 +2,13 @@
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/">ALL BIKES JL</a>
+    <a class="brand" href="#inicio">
+      @if (ficha().logo) {
+        <img class="brand__logo" [src]="'assets/' + ficha().logo" [alt]="ficha().nombre" />
+      } @else {
+        <span class="marca">{{ ficha().nombre }}</span>
+      }
+    </a>
     <nav class="nav" aria-label="Navegación principal">
       <ul class="nav__list">
         <li class="nav__item"><a class="nav__link" href="#inicio">Inicio</a></li>
@@ -19,11 +25,11 @@
   <!-- INICIO -->
   <section id="inicio" class="hero-image-block" aria-labelledby="hero-title">
     <div class="hero-image-block__inner">
-      <img src="assets/bicicleta.jpg" alt="Bicicleta en el taller All Bikes JL" class="hero-image-block__img" loading="eager" />
+      <img [src]="'assets/' + ficha().imagenes.portada.archivo" [alt]="ficha().imagenes.portada.alt" class="hero-image-block__img" loading="eager" />
 
       <div class="hero-image-block__overlay">
-        <h1 id="hero-title" class="hero__title">Bienvenido a ALL BIKES JL</h1>
-        <p class="hero__lead">Ofrecemos servicios profesionales para tu bicicleta.</p>
+        <h1 id="hero-title" class="hero__title">Bienvenido a <span class="marca">{{ ficha().nombre }}</span></h1>
+        <p class="hero__lead">{{ ficha().eslogan }}</p>
       </div>
 
       <div class="hero-image-block__cta">
@@ -37,7 +43,7 @@
   <section id="servicios" class="container section">
     <h2>Nuestros servicios</h2>
     <div class="grid grid--3">
-      @for (servicio of servicios; track servicio.nombre) {
+      @for (servicio of ficha().servicios; track servicio.nombre) {
         <button type="button" class="card card--clickable" (click)="irAReservas(servicio.nombre)">
           <h3 class="card__title">{{ servicio.nombre }}</h3>
           <p class="card__text">{{ servicio.descripcion }}</p>
@@ -47,11 +53,13 @@
     </div>
   </section>
 
-  <div class="hero-image-block section--tight">
-    <div class="hero-image-block__inner">
-      <img src="assets/bicicleta2.jpg" alt="Interior del taller All Bikes JL" class="hero-image-block__img" loading="lazy" />
+  @if (ficha().imagenes.taller; as taller) {
+    <div class="hero-image-block section--tight">
+      <div class="hero-image-block__inner">
+        <img [src]="'assets/' + taller.archivo" [alt]="taller.alt" class="hero-image-block__img" loading="lazy" />
+      </div>
     </div>
-  </div>
+  }
 
   <!-- RESERVAS -->
   <section id="reservas" class="container section section--alt">
@@ -68,19 +76,41 @@
   <!-- UBICACIÓN -->
   <section id="ubicacion" class="container section">
     <h2>¿Dónde estamos?</h2>
-    <p class="muted section__lead">Visítanos en Santa Rosa de Viterbo, Boyacá.</p>
-    <div class="map-frame">
-      <iframe
-        title="Mapa de All Bikes JL"
-        src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d211.55357707618657!2d-72.98329753254785!3d5.882345946723143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1ses!2sco!4v1780101568650!5m2!1ses!2sco"
-        allowfullscreen
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"></iframe>
-    </div>
+    <p class="muted section__lead">Visítanos en {{ ficha().ciudad }}.</p>
+    @if (negocio.contacto().length || ficha().horario) {
+      <dl class="contacto-directo">
+        @if (ficha().horario) {
+          <div><dt>Horario</dt><dd>{{ ficha().horario }}</dd></div>
+        }
+        @for (dato of negocio.contacto(); track dato.etiqueta) {
+          <div><dt>{{ dato.etiqueta }}</dt><dd><a [href]="dato.url">{{ dato.texto }}</a></dd></div>
+        }
+      </dl>
+    }
+    @if (negocio.mapa(); as mapa) {
+      <div class="map-frame">
+        <iframe
+          [title]="'Mapa de ' + ficha().nombre"
+          [src]="mapa"
+          allowfullscreen
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    }
   </section>
 </main>
 
 <footer class="site-footer container">
-  <p class="footer__text">© ALL BIKES JL {{ anio }}</p>
+  <p class="footer__text">© <span class="marca">{{ ficha().nombre }}</span> {{ anio }}</p>
   <p class="footer__text"><a class="footer__link" routerLink="/admin">Acceso del taller</a></p>
+  @if (ficha().credito; as credito) {
+    <p class="footer__text footer__credito">
+      Desarrollado por
+      @if (credito.url) {
+        <a class="footer__link" [href]="credito.url" rel="noopener">{{ credito.nombre }}</a>
+      } @else {
+        {{ credito.nombre }}
+      }
+    </p>
+  }
 </footer>

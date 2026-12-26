@@ -41,10 +41,12 @@ El resto de las medidas está en [SECURITY.md](../SECURITY.md).
 ## Frontend
 
 ```
-src/app/
-├── core/       servicios HTTP, modelos, sesión (guard e interceptor), pipes y datos compartidos
-├── features/   una carpeta por pantalla: inicio, reservas, contacto y admin/
-└── shared/     componentes reutilizables
+src/
+├── negocio/        ficha del negocio y su validación
+└── app/
+    ├── core/       servicios, modelos, sesión (guard e interceptor), pipes y tema de color
+    ├── features/   una carpeta por pantalla: inicio, reservas, contacto y admin/
+    └── shared/     componentes reutilizables
 ```
 
 - Componentes standalone con signals, `OnPush` y formularios reactivos.
@@ -53,12 +55,21 @@ src/app/
   pantalla de entrada, recordando a dónde iba la persona.
 - La sesión vive en `sessionStorage`: aguanta una recarga y se borra al cerrar la pestaña.
 
+### Ficha del negocio
+
+`src/negocio/ficha.ts` es la única fuente de la marca. `NegocioService` la entrega a las pantallas y
+convierte el color principal en variables CSS, con variantes que cumplen el contraste WCAG AA.
+`scripts/ficha.mjs` la valida antes de compilar y escribe el título y la descripción en `index.html`,
+porque los buscadores y WhatsApp los leen sin ejecutar Angular. Una prueba falla si el nombre del
+negocio aparece fuera de la ficha. El backend no la necesita: guarda los servicios por su nombre.
+
 ## Decisiones
 
 | Decisión | Motivo |
 |---|---|
 | SQL directo en lugar de un ORM | El modelo es pequeño y las consultas quedan a la vista |
 | El backend sirve el frontend compilado | Un solo dominio: sin CORS y con un único proceso que instalar |
+| Ficha en un archivo y no en la base | La cambia quien instala, queda en el historial y se revisa al compilar |
 | Pruebas de la API con MySQL simulado | Corren en segundos y sin instalar una base, también en la CI |
 | Fechas como texto `AAAA-MM-DD` | Evita que la zona horaria cambie el día de una reserva |
 | `asyncHandler` aunque Express 5 ya capture errores | Deja explícito qué controladores son asíncronos |

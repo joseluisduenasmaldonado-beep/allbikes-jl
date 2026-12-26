@@ -1,6 +1,6 @@
 # All Bikes: un producto con ficha por negocio
 
-Fecha: 25 de diciembre de 2026. Estado: pendiente de aprobación.
+Fecha: 25 de diciembre de 2026. Estado: aprobado el 26 de diciembre de 2026.
 
 ## Para qué
 
@@ -135,7 +135,8 @@ cliente actualizando su repositorio desde este.
 
 Cada una es un PR que se puede probar y unir por separado:
 
-1. **Ficha:** se reúne la marca. La página se ve igual que hoy.
+1. **Ficha:** se reúne la marca. La página se ve igual que hoy. El precio y la duración de los servicios se
+   agregan a la ficha en la entrega 3, junto con su diseño.
 2. **Demo:** datos en el navegador, "Probar el panel", reinicio y publicación en Pages.
 3. **Imagen y resumen del día:** rediseño, imágenes livianas y celular.
 4. **Tu negocio y presentación:** personalización en la demo, README con capturas, descripción y enlace

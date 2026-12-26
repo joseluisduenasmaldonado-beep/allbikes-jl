@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } fro
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { mensajeDeError } from '../../../core/models/api.model';
+import { NegocioService } from '../../../core/services/negocio.service';
 import { SesionService } from '../../../core/services/sesion.service';
 
 /** Solo se vuelve a rutas internas del panel (evita redirecciones abiertas a otros sitios). */
@@ -24,6 +25,7 @@ export class EntrarComponent implements OnInit {
   readonly volver = input<string>();
   readonly motivo = input<string>();
 
+  protected readonly ficha = inject(NegocioService).ficha;
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly form = this.fb.group({
