@@ -17,6 +17,7 @@ export class PanelComponent {
   protected readonly ficha = inject(NegocioService).ficha;
   protected readonly usuario = this.sesion.usuario;
   protected readonly secciones = [
+    { ruta: 'resumen', texto: 'Hoy' },
     { ruta: 'reservas', texto: 'Reservas' },
     { ruta: 'mensajes', texto: 'Mensajes' },
     { ruta: 'clientes', texto: 'Clientes' },

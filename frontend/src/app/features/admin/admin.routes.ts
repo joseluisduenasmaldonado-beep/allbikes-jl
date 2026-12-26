@@ -13,7 +13,12 @@ export const ADMIN_ROUTES: Routes = [
     canActivate: [sesionGuard],
     canActivateChild: [sesionGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'reservas' },
+      { path: '', pathMatch: 'full', redirectTo: 'resumen' },
+      {
+        path: 'resumen',
+        loadComponent: () => import('./resumen/resumen').then((m) => m.ResumenComponent),
+        title: 'Resumen de hoy',
+      },
       {
         path: 'reservas',
         loadComponent: () => import('./reservas/admin-reservas').then((m) => m.AdminReservasComponent),

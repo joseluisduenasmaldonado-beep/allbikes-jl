@@ -1,7 +1,7 @@
 <a class="sr-only skip-link" href="#contenido-panel" (click)="saltar($event, contenido)">Saltar al contenido</a>
 <header class="site-header">
   <div class="container header-inner admin-cabecera">
-    <a class="brand" routerLink="/admin"><span class="marca">{{ ficha().nombre }}</span> · Panel</a>
+    <a class="brand" routerLink="/admin">{{ ficha().nombre }}</a>
     <nav aria-label="Secciones del panel">
       <ul class="nav__list admin-menu">
         @for (s of secciones; track s.ruta) {

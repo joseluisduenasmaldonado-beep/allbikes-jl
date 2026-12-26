@@ -1,0 +1,82 @@
+<div class="admin-titulo">
+  <h1>Hoy, {{ dia() }}</h1>
+  <button type="button" class="btn" [disabled]="cargando()" (click)="cargar()">Actualizar</button>
+</div>
+
+@if (error(); as mensaje) {
+  <p class="form-msg form-msg--error" role="alert">{{ mensaje }}</p>
+}
+
+@if (resumen(); as r) {
+  <div class="resumen">
+    <section aria-labelledby="resumen-hoy">
+      <h2 id="resumen-hoy">
+        Citas de hoy <span class="cuenta">{{ r.hoy.length }}</span>
+      </h2>
+      <ol class="agenda">
+        @for (cita of r.hoy; track cita.id) {
+          <li>
+            <span class="hora">{{ cita.time ? cita.time.slice(0, 5) : 'Sin hora' }}</span>
+            <span class="detalle">
+              <strong>{{ cita.name }}</strong>
+              <span class="muted">{{ cita.services.join(', ') }}</span>
+            </span>
+            <span class="muted estado">{{ textoEstado(cita.estado) }}</span>
+          </li>
+        } @empty {
+          <li class="muted">No hay citas para hoy.</li>
+        }
+      </ol>
+
+      <h2>
+        Por confirmar <span class="cuenta">{{ r.porConfirmar.length }}</span>
+      </h2>
+      <ul class="agenda">
+        @for (reserva of r.porConfirmar; track reserva.id) {
+          <li>
+            <span class="hora">{{ reserva.date | fecha }}</span>
+            <span class="detalle">
+              <strong>{{ reserva.name }}</strong>
+              <span class="muted">{{ reserva.phone }}</span>
+            </span>
+          </li>
+        } @empty {
+          <li class="muted">Todas las reservas están confirmadas.</li>
+        }
+      </ul>
+      @if (r.porConfirmar.length) {
+        <a routerLink="/admin/reservas" [queryParams]="{ estado: 'pendiente' }"
+          >Confirmar reservas</a
+        >
+      }
+    </section>
+
+    <section aria-labelledby="resumen-taller">
+      <h2 id="resumen-taller" class="sr-only">Órdenes en el taller</h2>
+      @for (grupo of taller(); track grupo.estado) {
+        <h3>
+          {{ grupo.titulo }} <span class="cuenta">{{ grupo.ordenes.length }}</span>
+        </h3>
+        <ul class="agenda">
+          @for (orden of grupo.ordenes; track orden.id) {
+            <li>
+              <span class="detalle">
+                <strong>{{ orden.marca }} {{ orden.modelo }} de {{ orden.cliente }}</strong>
+                <span class="muted">{{ orden.descripcion }}</span>
+              </span>
+            </li>
+          } @empty {
+            <li class="muted">{{ grupo.vacio }}</li>
+          }
+        </ul>
+        @if (grupo.ordenes.length) {
+          <a routerLink="/admin/ordenes" [queryParams]="{ estado: grupo.estado }">
+            Ver órdenes<span class="sr-only">: {{ grupo.titulo }}</span>
+          </a>
+        }
+      }
+    </section>
+  </div>
+} @else if (cargando()) {
+  <p class="muted" role="status">Cargando el resumen…</p>
+}
