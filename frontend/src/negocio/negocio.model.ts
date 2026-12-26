@@ -12,7 +12,8 @@ export interface FichaNegocio {
   /** Archivo dentro de src/assets. Sin logo se escribe el nombre. */
   logo?: string;
   colores: ColoresNegocio;
-  imagenes: { portada: ImagenNegocio; taller?: ImagenNegocio };
+  /** Foto propia de la portada. Sin foto se muestra la ilustración del proyecto. */
+  portada?: ImagenNegocio;
   servicios: readonly ServicioNegocio[];
   contacto: ContactoNegocio;
   horario?: string;
@@ -29,16 +30,25 @@ export interface ColoresNegocio {
 }
 
 export interface ImagenNegocio {
-  /** Archivo dentro de src/assets. */
+  /** Archivo dentro de src/assets, de 200 KB como máximo. */
   archivo: string;
   /** Descripción para quien no ve la imagen. */
   alt: string;
 }
 
+/** Parte de la bicicleta que se resalta en el dibujo del servicio. */
+export type PiezaBicicleta = 'frenos' | 'llantas' | 'cambios' | 'transmision' | 'completa';
+
 export interface ServicioNegocio {
   /** Se guarda en cada reserva (máximo 100 caracteres). */
   nombre: string;
   descripcion: string;
+  /** Precio mínimo en pesos. */
+  desde?: number;
+  /** Duración aproximada. */
+  minutos?: number;
+  /** Sin pieza, el servicio se muestra sin dibujo. */
+  pieza?: PiezaBicicleta;
 }
 
 export interface ContactoNegocio {

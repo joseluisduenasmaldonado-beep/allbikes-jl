@@ -42,6 +42,16 @@ describe('AdminReservasComponent', () => {
     expect(nombres()).toEqual(['Luis']);
   });
 
+  it('empieza filtrada con el estado de la dirección e ignora uno que no existe', () => {
+    fixture.componentRef.setInput('estado', 'pendiente');
+    fixture.detectChanges();
+    expect(nombres()).toEqual(['Ana']);
+    expect(el.querySelector<HTMLSelectElement>('.admin-filtros select')!.value).toBe('pendiente');
+    fixture.componentRef.setInput('estado', 'otro');
+    fixture.detectChanges();
+    expect(nombres()).toEqual(['Ana', 'Luis']);
+  });
+
   it('cambia el estado con PATCH', () => {
     const selector = el.querySelector<HTMLSelectElement>('.admin-item__acciones select')!;
     selector.value = 'confirmada';

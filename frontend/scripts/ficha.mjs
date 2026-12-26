@@ -2,7 +2,7 @@
  * Une la ficha del negocio (src/negocio/ficha.ts) con la compilación. Requiere Node 22.18+,
  * que lee TypeScript sin compilar.
  *
- *   node scripts/ficha.mjs aplicar     valida la ficha y actualiza src/index.html (antes de compilar)
+ *   node scripts/ficha.mjs aplicar     valida la ficha y actualiza src/index.html y el icono (antes de compilar)
  *   node scripts/ficha.mjs comprobar   revisa que las imágenes llegaron a dist/ (después de compilar)
  */
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -42,8 +42,22 @@ export function pintarIndex(html, ficha) {
   );
 }
 
-export function archivosDeLaFicha({ logo, imagenes }) {
-  return [logo, imagenes.portada.archivo, imagenes.taller?.archivo].filter(Boolean);
+/** Icono de la pestaña: una rueda con el color de la marca. */
+export function pintarIcono(svg, { colores }) {
+  return svg.replace(/(fill|stroke)="#(?!17191b)[0-9a-f]{6}"/gi, `$1="${colores.principal}"`);
+}
+
+export function archivosDeLaFicha({ logo, portada }) {
+  return [logo, portada?.archivo].filter(Boolean);
+}
+
+const PESO_MAXIMO = 200 * 1024;
+
+/** Imágenes que harían lenta la página en un celular. */
+export function pesadas(archivos, carpeta) {
+  return archivos.filter(
+    (archivo) => statSync(join(carpeta, archivo), { throwIfNoEntry: false })?.size > PESO_MAXIMO,
+  );
 }
 
 /** Archivos que no existen o están vacíos en la carpeta. */
@@ -54,19 +68,26 @@ export function faltantes(archivos, carpeta) {
   });
 }
 
+function escribirSiCambia(archivo, pintar) {
+  const ruta = join(RAIZ, archivo);
+  const actual = readFileSync(ruta, 'utf8');
+  const nuevo = pintar(actual, NEGOCIO);
+  if (nuevo !== actual) writeFileSync(ruta, nuevo);
+}
+
 function aplicar() {
-  const sinImagen = faltantes(archivosDeLaFicha(NEGOCIO), join(RAIZ, 'src/assets'));
+  const assets = join(RAIZ, 'src/assets');
+  const archivos = archivosDeLaFicha(NEGOCIO);
   const errores = [
     ...validarFicha(NEGOCIO),
-    ...sinImagen.map((a) => `imagen: falta src/assets/${a}.`),
+    ...faltantes(archivos, assets).map((a) => `imagen: falta src/assets/${a}.`),
+    ...pesadas(archivos, assets).map((a) => `imagen: src/assets/${a} pesa más de 200 KB.`),
   ];
   if (errores.length > 0)
     throw new Error(`Corrige src/negocio/ficha.ts:\n  - ${errores.join('\n  - ')}`);
 
-  const ruta = join(RAIZ, 'src/index.html');
-  const actual = readFileSync(ruta, 'utf8');
-  const nuevo = pintarIndex(actual, NEGOCIO);
-  if (nuevo !== actual) writeFileSync(ruta, nuevo);
+  escribirSiCambia('src/index.html', pintarIndex);
+  escribirSiCambia('public/favicon.svg', pintarIcono);
   console.log(`✔ Ficha de ${NEGOCIO.nombre} lista.`);
 }
 
@@ -83,7 +104,7 @@ export function contieneDemo(carpeta) {
 export function comprobarImagenes(dist) {
   const sinCopiar = [
     ...faltantes(archivosDeLaFicha(NEGOCIO), join(dist, 'assets')).map((a) => `assets/${a}`),
-    ...faltantes(['favicon.ico'], dist),
+    ...faltantes(['favicon.svg'], dist),
   ];
   if (sinCopiar.length > 0) {
     throw new Error(

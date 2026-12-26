@@ -1,6 +1,6 @@
 import { contraste, temaDesdeColor } from './color';
 
-const FONDO = '#131315';
+const FONDO = '#202326';
 
 describe('temaDesdeColor', () => {
   it('calcula el contraste según WCAG', () => {

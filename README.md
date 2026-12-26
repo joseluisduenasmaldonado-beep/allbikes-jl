@@ -64,7 +64,7 @@ npm run dev                 # http://localhost:3000
 
 ### Panel de administración
 
-La página pública es `/`; el panel del taller está en `/admin` (reservas, mensajes, clientes,
+La página pública es `/`; el panel del taller está en `/admin` (resumen del día, reservas, mensajes, clientes,
 bicicletas, órdenes de trabajo y "Mi cuenta"). Para entrar hacen falta `JWT_SECRET` en `.env` y un usuario.
 Nadie puede registrarse desde la web: los usuarios se administran desde la terminal.
 
@@ -200,11 +200,12 @@ GitHub Actions ejecuta ambos en cada push y pull request.
 
 ## Usarlo con otro negocio
 
-El nombre, los textos, los colores, las imágenes, los servicios y el contacto están en un solo archivo:
+El nombre, los textos, los colores, los servicios con su precio y duración, y el contacto están en un solo archivo:
 [`frontend/src/negocio/ficha.ts`](frontend/src/negocio/ficha.ts).
 
 1. Edita la ficha. Los datos opcionales que dejes vacíos no se muestran.
-2. Copia las imágenes en `frontend/src/assets/`.
+2. Si el negocio tiene logo o una foto propia para la portada, cópialos en `frontend/src/assets/` (máximo
+   200 KB cada uno). Sin foto se usa la ilustración del proyecto, que toma el color de la marca.
 3. Ejecuta `npm run build` en `frontend/`. Si algo está mal, dice qué corregir y no compila.
 
 Los colores se ajustan solos para que el texto siempre se lea sobre el fondo oscuro.

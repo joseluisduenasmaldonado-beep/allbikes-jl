@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { ESTADOS_RESERVA } from '../../../core/models/admin.model';
 import { mensajeDeError } from '../../../core/models/api.model';
 import { EstadoReserva, Reserva } from '../../../core/models/reserva.model';
@@ -19,7 +19,11 @@ export class AdminReservasComponent implements OnInit {
   protected readonly reservas = signal<Reserva[]>([]);
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
-  protected readonly filtro = signal<EstadoReserva | ''>('');
+  /** Filtro inicial: llega en la dirección, por ejemplo ?estado=pendiente. */
+  readonly estado = input<string>();
+  protected readonly filtro = linkedSignal<EstadoReserva | ''>(
+    () => this.estados.find((e) => e.valor === this.estado())?.valor ?? '',
+  );
   protected readonly visibles = computed(() => {
     const filtro = this.filtro();
     return filtro ? this.reservas().filter((r) => r.estado === filtro) : this.reservas();

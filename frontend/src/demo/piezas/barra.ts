@@ -35,7 +35,7 @@ import { AccesoDemo } from '../acceso-demo';
       justify-content: center;
       gap: 0.5rem 1.5rem;
       padding: 0.6rem 1rem;
-      background: #1f1f23;
+      background: var(--surface);
       border-bottom: 1px solid var(--primary-text);
     }
     .barra__texto {

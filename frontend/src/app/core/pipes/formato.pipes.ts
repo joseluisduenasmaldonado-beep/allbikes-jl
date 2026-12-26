@@ -24,6 +24,16 @@ export class FechaPipe implements PipeTransform {
   }
 }
 
+/** "45 min", "1 h 30 min" o "2 h" a partir de los minutos. */
+@Pipe({ name: 'duracion' })
+export class DuracionPipe implements PipeTransform {
+  transform(minutos: number): string {
+    const horas = Math.floor(minutos / 60);
+    const resto = minutos % 60;
+    return [horas && `${horas} h`, resto && `${resto} min`].filter(Boolean).join(' ');
+  }
+}
+
 /** "$ 120.000" a partir de un número o del texto que devuelve MySQL para DECIMAL. */
 @Pipe({ name: 'pesos' })
 export class PesosPipe implements PipeTransform {

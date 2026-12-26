@@ -7,7 +7,7 @@ import { FichaNegocio } from '../../../negocio/negocio.model';
 import { FICHA } from '../../core/services/negocio.service';
 import { InicioComponent } from './inicio';
 
-function pintar(cambios: Partial<FichaNegocio> = {}): HTMLElement {
+function crear(cambios: Partial<FichaNegocio> = {}) {
   TestBed.configureTestingModule({
     providers: [
       { provide: FICHA, useValue: { ...NEGOCIO, ...cambios } },
@@ -18,13 +18,15 @@ function pintar(cambios: Partial<FichaNegocio> = {}): HTMLElement {
   });
   const fixture = TestBed.createComponent(InicioComponent);
   fixture.detectChanges();
-  return fixture.nativeElement;
+  return fixture;
 }
+
+const pintar = (cambios?: Partial<FichaNegocio>): HTMLElement => crear(cambios).nativeElement;
 
 describe('InicioComponent', () => {
   it('no muestra los datos que la ficha deja vacíos', () => {
     const el = pintar({ contacto: {}, horario: '', mapaUrl: '', logo: '', credito: undefined });
-    for (const selector of ['.contacto-directo', '.map-frame', '.brand img', '.footer__credito']) {
+    for (const selector of ['.contacto-directo', '.mapa', '.brand img', '.footer__credito']) {
       expect(el.querySelector(selector), selector).toBeNull();
     }
   });
@@ -35,7 +37,7 @@ describe('InicioComponent', () => {
       eslogan: 'Tu moto al día.',
       ciudad: 'Duitama, Boyacá',
       logo: 'logo.svg',
-      imagenes: { portada: { archivo: 'motos.jpg', alt: 'Motos en fila' } },
+      portada: { archivo: 'motos.jpg', alt: 'Motos en fila' },
       servicios: [{ nombre: 'Cambio de aceite', descripcion: 'Aceite y filtro.' }],
       contacto: { telefono: '601 555 0100' },
       horario: 'Lunes a sábado, 8 a. m. a 6 p. m.',
@@ -43,7 +45,7 @@ describe('InicioComponent', () => {
     });
     const texto = el.textContent ?? '';
     for (const esperado of [
-      'Bienvenido a Moto Ruta',
+      'Moto Ruta',
       'Tu moto al día.',
       'Duitama, Boyacá',
       'Aceite y filtro.',
@@ -56,9 +58,38 @@ describe('InicioComponent', () => {
     expect(texto).not.toContain(NEGOCIO.nombre);
     expect(el.querySelector('.brand img')?.getAttribute('src')).toBe('assets/logo.svg');
     expect(el.querySelector('.brand img')?.getAttribute('alt')).toBe('Moto Ruta');
-    expect(el.querySelectorAll('.hero-image-block img')).toHaveLength(1);
-    expect(el.querySelectorAll('.card--clickable')).toHaveLength(1);
+    expect(el.querySelector('.portada img')?.getAttribute('alt')).toBe('Motos en fila');
+    expect(el.querySelector('app-paisaje')).toBeNull();
+    // Un servicio sin precio, duración ni pieza se muestra sin huecos.
+    expect(el.querySelectorAll('.servicio')).toHaveLength(1);
+    expect(el.querySelector('.servicio__precio, app-detalle-pieza')).toBeNull();
     // El formulario de reservas ofrece los mismos servicios.
     expect(el.querySelectorAll('app-reservas input[type="checkbox"]')).toHaveLength(1);
+  });
+
+  it('sin foto usa la ilustración y muestra precio, duración y pieza de cada servicio', () => {
+    const el = pintar();
+    expect(el.querySelector('.portada app-paisaje')).not.toBeNull();
+    const [frenos] = el.querySelectorAll('.servicio');
+    expect(frenos.textContent).toMatch(/Desde\s*\$\s25\.000\s*45 min/);
+    expect(frenos.querySelector('[data-pieza="frenos"]')).not.toBeNull();
+  });
+
+  it('el menú se abre con el botón y se cierra al elegir una sección o con Escape', () => {
+    const fixture = crear();
+    const el: HTMLElement = fixture.nativeElement;
+    const boton = el.querySelector<HTMLButtonElement>('.menu-boton')!;
+    const abierto = () => {
+      fixture.detectChanges();
+      return boton.getAttribute('aria-expanded') === 'true' && !!el.querySelector('.menu--abierto');
+    };
+    expect(abierto()).toBe(false);
+    boton.click();
+    expect(abierto()).toBe(true);
+    boton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(abierto()).toBe(false);
+    boton.click();
+    el.querySelector<HTMLElement>('.menu a[href="#contacto"]')!.click();
+    expect(abierto()).toBe(false);
   });
 });

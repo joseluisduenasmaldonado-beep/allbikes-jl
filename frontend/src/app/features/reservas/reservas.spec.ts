@@ -50,8 +50,21 @@ describe('ReservasComponent', () => {
     await fixture.whenStable();
     const marcados = Array.from(el.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
       .filter((c) => c.checked)
-      .map((c) => c.parentElement?.textContent?.trim());
+      .map((c) => c.parentElement?.querySelector('.check__nombre')?.textContent);
     expect(marcados).toEqual(['Ajuste de cambios']);
+  });
+
+  it('suma el precio y la duración de los servicios elegidos', () => {
+    const [frenos, , , limpieza] = el.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    frenos.click();
+    limpieza.click();
+    fixture.detectChanges();
+    const estimado = () => el.querySelector('.estimado')?.textContent?.trim();
+    expect(estimado()).toMatch(/desde\s*\$\s70\.000\s*2 h 15 min/);
+    frenos.click();
+    limpieza.click();
+    fixture.detectChanges();
+    expect(estimado()).toBe('');
   });
 
   it('envía la reserva válida y muestra la confirmación', () => {

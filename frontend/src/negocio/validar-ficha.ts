@@ -33,6 +33,12 @@ export function validarFicha(ficha: FichaNegocio): string[] {
     errores.push(`servicios: "${repetido}" está repetido.`);
   }
 
+  for (const { nombre, desde, minutos } of ficha.servicios) {
+    if ([desde, minutos].some((n) => n !== undefined && !(Number.isInteger(n) && n > 0))) {
+      errores.push(`servicios: "${nombre}" necesita precio y minutos enteros, mayores que cero.`);
+    }
+  }
+
   if (ficha.mapaUrl && !esMapaDeGoogle(ficha.mapaUrl)) {
     errores.push('mapaUrl: usa el enlace de "Insertar un mapa" de Google Maps.');
   }

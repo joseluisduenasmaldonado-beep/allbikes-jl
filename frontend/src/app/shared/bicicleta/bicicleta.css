@@ -1,0 +1,108 @@
+:host {
+  --metal: #cfd3d6;
+  --goma: #0d0e0f;
+  --marca: var(--primary-text);
+
+  fill: none;
+  stroke: var(--metal);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Bicicleta completa: cuadro con el color de la marca. */
+.cubierta {
+  stroke: var(--goma);
+  stroke-width: 13;
+}
+.aro {
+  stroke-width: 5;
+}
+.radio {
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+.buje,
+.polea {
+  fill: var(--metal);
+  stroke: none;
+}
+.disco {
+  stroke-width: 4;
+}
+.disco--calado {
+  stroke-width: 3;
+  stroke-dasharray: 5 7;
+}
+.tubo {
+  stroke: var(--marca);
+  stroke-width: 15;
+}
+.tubo--fino {
+  stroke-width: 9;
+}
+.tubo--direccion {
+  stroke-width: 19;
+}
+.barra {
+  stroke-width: 10;
+}
+.sillin {
+  fill: var(--goma);
+  stroke: var(--goma);
+  stroke-width: 4;
+}
+.manillar {
+  stroke: var(--goma);
+  stroke-width: 10;
+}
+.mordaza {
+  fill: var(--metal);
+  stroke-width: 3;
+}
+.palanca {
+  stroke-width: 6;
+}
+.cadena {
+  stroke-width: 4;
+  stroke-dasharray: 5 4;
+  stroke-linecap: butt;
+}
+.plato {
+  stroke-width: 5;
+}
+.plato--interior {
+  stroke-width: 3;
+}
+.pinon {
+  stroke-width: 4;
+}
+.cambio {
+  stroke-width: 8;
+}
+.biela {
+  stroke-width: 9;
+}
+.pedal {
+  stroke-width: 7;
+}
+
+/* Con una pieza elegida, el resto queda en gris y ella toma el color de la marca. */
+:host([data-pieza]) {
+  --metal: #70767c;
+  --goma: #4a4f55;
+}
+:host([data-pieza]) .tubo {
+  stroke: #5b6167;
+}
+:host([data-pieza='frenos']) .frenos,
+:host([data-pieza='llantas']) .llantas,
+:host([data-pieza='cambios']) .cambios,
+:host([data-pieza='transmision']) .transmision,
+:host([data-pieza='completa']) {
+  --metal: var(--marca);
+  --goma: var(--marca);
+  stroke: var(--marca);
+}
+:host([data-pieza='completa']) .tubo {
+  stroke: var(--marca);
+}

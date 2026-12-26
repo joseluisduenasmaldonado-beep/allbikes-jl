@@ -1,0 +1,59 @@
+<svg:g class="llantas">
+  @for (x of ruedas; track x) {
+    <svg:g [attr.transform]="'translate(' + x + ' 360)'">
+      <svg:circle class="cubierta" r="129" />
+      <svg:circle class="aro" r="118" />
+      @for (giro of radios; track giro) {
+        <svg:line class="radio" x1="7" x2="116" [attr.transform]="'rotate(' + giro + ')'" />
+      }
+      <svg:circle class="buje" r="9" />
+    </svg:g>
+  }
+</svg:g>
+
+<svg:g class="frenos">
+  <svg:circle class="disco" cx="600" cy="360" r="33" />
+  <svg:circle class="disco disco--calado" cx="600" cy="360" r="24" />
+  <svg:circle class="disco" cx="220" cy="360" r="33" />
+</svg:g>
+
+<svg:g class="cuadro">
+  <svg:path class="tubo tubo--fino" d="M322 212 L220 360 L375 387" />
+  <svg:path class="tubo" d="M316 190 L375 387 L537 220" />
+  <svg:path class="tubo" d="M320 204 L525 186" />
+  <svg:path class="tubo tubo--direccion" d="M521 170 L539 228" />
+  <svg:path class="tubo" d="M539 228 L571 318 Q579 342 600 360" />
+</svg:g>
+
+<svg:g class="puesto">
+  <svg:path class="barra" d="M316 190 L297 124" />
+  <svg:path class="sillin" d="M249 111 Q262 101 288 106 L346 110 Q353 113 346 117 L304 121 Q278 128 256 122 Q247 118 249 111 Z" />
+  <svg:path class="barra" d="M521 170 L517 154 L561 146" />
+  <svg:path class="manillar" d="M559 146 L590 146 Q615 148 611 174 Q605 201 574 199 L561 197" />
+</svg:g>
+
+<svg:g class="frenos">
+  <svg:path class="mordaza" d="M573 333 L586 322 L597 331 L585 344 Z" />
+  <svg:path class="mordaza" d="M238 322 L252 331 L247 346 L232 338 Z" />
+  <svg:path class="palanca" d="M601 149 Q611 126 620 133 Q626 140 617 156 Q631 176 618 196" />
+</svg:g>
+
+<svg:g class="transmision">
+  <svg:path class="cadena" d="M376 352 L220 342 M374 422 L245 425 Q232 428 230 416 L231 398 Q226 389 222 379" />
+  <svg:circle class="plato" cx="375" cy="387" r="35" />
+  <svg:circle class="plato plato--interior" cx="375" cy="387" r="23" />
+</svg:g>
+
+<svg:g class="cambios">
+  <svg:circle class="pinon" cx="220" cy="360" r="18" />
+  <svg:circle class="pinon" cx="220" cy="360" r="12" />
+  <svg:path class="cambio" d="M222 366 L231 396 L243 419" />
+  <svg:circle class="polea" cx="231" cy="396" r="7" />
+  <svg:circle class="polea" cx="243" cy="419" r="7" />
+</svg:g>
+
+<svg:g class="bielas">
+  <svg:path class="biela" d="M317 356 L375 387 L433 418" />
+  <svg:path class="pedal" d="M303 354 L330 354 M420 421 L447 421" />
+  <svg:circle class="buje" cx="375" cy="387" r="8" />
+</svg:g>

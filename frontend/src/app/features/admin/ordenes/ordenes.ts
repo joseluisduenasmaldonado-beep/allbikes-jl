@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { Bicicleta, ESTADOS_ORDEN, EstadoOrden, Orden } from '../../../core/models/admin.model';
@@ -26,7 +26,11 @@ export class OrdenesComponent implements OnInit {
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly aviso = signal<string | null>(null);
-  protected readonly filtro = signal<EstadoOrden | ''>('');
+  /** Filtro inicial: llega en la dirección, por ejemplo ?estado=lista. */
+  readonly estado = input<string>();
+  protected readonly filtro = linkedSignal<EstadoOrden | ''>(
+    () => this.estados.find((e) => e.valor === this.estado())?.valor ?? '',
+  );
   protected readonly visibles = computed(() => {
     const filtro = this.filtro();
     return filtro ? this.ordenes().filter((o) => o.estado === filtro) : this.ordenes();

@@ -4,9 +4,9 @@
     <label>
       Estado
       <select (change)="filtrar($any($event.target).value)">
-        <option value="">Todas</option>
+        <option value="" [selected]="!filtro()">Todas</option>
         @for (e of estados; track e.valor) {
-          <option [value]="e.valor">{{ e.texto }}</option>
+          <option [value]="e.valor" [selected]="e.valor === filtro()">{{ e.texto }}</option>
         }
       </select>
     </label>
