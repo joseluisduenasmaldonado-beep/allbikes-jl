@@ -18,7 +18,7 @@ interface Frailejon {
 export class PaisajeComponent {
   protected readonly hojas = [-80, -60, -40, -20, 0, 20, 40, 60, 80];
   protected readonly frailejones: readonly Frailejon[] = [
-    { x: 70, y: 530, escala: 1.15 },
+    { x: 0, y: 532, escala: 0.8 },
     { x: 452, y: 516, escala: 0.85 },
     { x: 556, y: 500, escala: 0.55 },
     { x: 1168, y: 524, escala: 1.05 },

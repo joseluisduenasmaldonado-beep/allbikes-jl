@@ -3,15 +3,16 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AccesoDemo } from '../acceso-demo';
+import { TuNegocioDemoComponent } from './tu-negocio';
 
 @Component({
   selector: 'app-barra-demo',
-  imports: [RouterLink],
+  imports: [RouterLink, TuNegocioDemoComponent],
   template: `
     <aside class="barra" aria-label="Demostración">
       <p class="barra__texto">
-        <strong>Demostración.</strong> El negocio y los datos son de ejemplo. Lo que escribas se
-        queda en este navegador.
+        <strong>Demostración.</strong> Los datos son de ejemplo y lo que escribas se queda en este
+        navegador.
       </p>
       <div class="barra__acciones">
         @if (enPanel()) {
@@ -21,9 +22,8 @@ import { AccesoDemo } from '../acceso-demo';
             Probar el panel
           </button>
         }
-        <button type="button" class="btn barra__reiniciar" (click)="acceso.reiniciar()">
-          Reiniciar datos
-        </button>
+        <app-tu-negocio-demo />
+        <button type="button" class="btn" (click)="acceso.reiniciar()">Reiniciar</button>
       </div>
     </aside>
   `,
@@ -45,15 +45,8 @@ import { AccesoDemo } from '../acceso-demo';
     .barra__acciones {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: 0.5rem;
-    }
-    .barra .btn {
-      font: inherit;
-      font-size: 0.95rem;
-    }
-    .barra__reiniciar {
-      color: var(--text);
-      border-color: currentColor;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

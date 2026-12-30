@@ -1,11 +1,14 @@
 import { HttpInterceptorFn } from '@angular/common/http';
-import { Type } from '@angular/core';
+import { Signal, Type } from '@angular/core';
+import { FichaNegocio } from '../../../negocio/negocio.model';
 
 /** Lo que puede cambiar entre la versión instalada y la demo pública. */
 export interface Version {
   interceptores: HttpInterceptorFn[];
   /** Se antepone al título del navegador. */
   prefijoTitulo: string;
+  /** Permite cambiar la ficha mientras se usa la aplicación. Se llama donde se puede usar inject(). */
+  ficha?: () => Signal<FichaNegocio>;
   /** Componentes que la demo agrega en lugares fijos de las pantallas. */
   piezas: {
     /** Encima de toda la aplicación. */

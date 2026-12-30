@@ -1,0 +1,66 @@
+<button type="button" class="btn" (click)="abrir()">
+  {{ marca() ? 'Cambiar mi negocio' : 'Pruébalo con tu negocio' }}
+</button>
+<span class="sr-only" role="status">{{ aviso() }}</span>
+
+<dialog #ventana class="ventana" aria-labelledby="titulo-tu-negocio">
+  <form class="reservation-form" [formGroup]="form" (ngSubmit)="usar()" novalidate>
+    <h2 id="titulo-tu-negocio">Pruébalo con tu negocio</h2>
+    <p class="muted">
+      La página y el panel cambian al momento. Lo que escribas se queda en este navegador.
+    </p>
+
+    <label>
+      Nombre del negocio
+      <input
+        type="text"
+        formControlName="nombre"
+        autocomplete="off"
+        [maxlength]="largoNombre"
+        [attr.aria-invalid]="invalido('nombre')"
+      />
+      @if (invalido('nombre')) {
+        <span class="field-error">Escribe el nombre del negocio.</span>
+      }
+    </label>
+    <label>
+      Ciudad
+      <input
+        type="text"
+        formControlName="ciudad"
+        autocomplete="off"
+        [maxlength]="largoCiudad"
+        [attr.aria-invalid]="invalido('ciudad')"
+      />
+      @if (invalido('ciudad')) {
+        <span class="field-error">Escribe la ciudad.</span>
+      }
+    </label>
+
+    <fieldset class="form-group">
+      <legend>Color</legend>
+      <div class="colores">
+        @for (color of colores; track color.valor) {
+          <label class="color" [style.background]="color.valor">
+            <input type="radio" formControlName="color" [value]="color.valor" />
+            <span class="sr-only">{{ color.nombre }}</span>
+          </label>
+        }
+        <label class="otro">
+          Otro
+          <input type="color" formControlName="color" />
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" class="btn btn--accent">Ver con mi negocio</button>
+      @if (marca()) {
+        <button type="button" class="btn" (click)="volverAlEjemplo()">
+          Volver a {{ ejemplo }}
+        </button>
+      }
+      <button type="button" class="btn" (click)="cerrar()">Cancelar</button>
+    </div>
+  </form>
+</dialog>
