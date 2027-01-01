@@ -16,6 +16,7 @@ const { USUARIO, cabeceraAdmin } = require('./helpers/sesion');
 
 // Cabecera que envía el panel de gestión con una sesión iniciada.
 const ADMIN = cabeceraAdmin();
+const EN_30_DIAS = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 
 beforeEach(() => {
   usuarios.findParaSesion.mockResolvedValue(USUARIO);
@@ -73,7 +74,7 @@ describe('/api/reservas', () => {
     phone: '3001234567',
     email: 'ana@correo.com',
     services: ['Mantenimiento', 'Frenos'],
-    date: '2026-12-20',
+    date: EN_30_DIAS,
     time: '10:00',
   };
 
@@ -178,6 +179,15 @@ describe('/api/bicicletas y /api/ordenes', () => {
     const err = Object.assign(new Error('fk'), { code: 'ER_NO_REFERENCED_ROW_2' });
     pool.query.mockRejectedValueOnce(err);
     const res = await request(app).post('/api/bicicletas').set(ADMIN).send({ cliente_id: 99, marca: 'Trek' });
+    expect(res.status).toBe(400);
+  });
+
+  test('un número fuera del rango de la base responde 400, no 500', async () => {
+    const err = Object.assign(new Error('rango'), { code: 'ER_WARN_DATA_OUT_OF_RANGE' });
+    pool.query.mockRejectedValueOnce(err);
+    const res = await request(app)
+      .post('/api/ordenes').set(ADMIN)
+      .send({ bicicleta_id: 1, descripcion: 'Ajuste', total: 1000 });
     expect(res.status).toBe(400);
   });
 
