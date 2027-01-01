@@ -6,6 +6,7 @@ const MYSQL_ERRORS = {
   ER_ROW_IS_REFERENCED_2: [409, 'No se puede eliminar porque tiene registros asociados.'],
   ER_DUP_ENTRY: [409, 'Ya existe un registro con esos datos.'],
   ER_DATA_TOO_LONG: [400, 'Algún campo excede la longitud permitida.'],
+  ER_WARN_DATA_OUT_OF_RANGE: [400, 'Algún número está fuera del rango permitido.'],
 };
 
 // Express identifica el manejador de errores por tener 4 parámetros.

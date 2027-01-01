@@ -33,9 +33,13 @@ function isTime(value) {
   return typeof value === 'string' && TIME_REGEX.test(value);
 }
 
+// El id más grande que admite una columna INT de MySQL: por encima, la base daría error.
+const ENTERO_MAX = 2147483647;
+
 function isPositiveInt(value) {
+  if (typeof value !== 'number' && typeof value !== 'string') return false;
   const n = Number(value);
-  return Number.isInteger(n) && n > 0;
+  return Number.isInteger(n) && n > 0 && n <= ENTERO_MAX;
 }
 
 module.exports = {
