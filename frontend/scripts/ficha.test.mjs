@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { after, test } from 'node:test';
 import { NEGOCIO } from '../src/negocio/ficha.ts';
-import { RAIZ, archivosDeLaFicha, faltantes, pesadas, pintarIcono, pintarIndex } from './ficha.mjs';
+import { RAIZ, archivosDeLaFicha, faltantes, pesadas, pintarCarga, pintarIcono, pintarIndex } from './ficha.mjs';
 
 const temporal = mkdtempSync(join(tmpdir(), 'ficha-'));
 after(() => rmSync(temporal, { recursive: true, force: true }));
@@ -14,7 +14,7 @@ const HTML =
 
 test('index.html y el icono están al día con la ficha', () => {
   const html = readFileSync(join(RAIZ, 'src/index.html'), 'utf8');
-  assert.equal(pintarIndex(html, NEGOCIO), html, 'Ejecuta "npm run ficha".');
+  assert.equal(pintarCarga(pintarIndex(html, NEGOCIO), NEGOCIO), html, 'Ejecuta "npm run ficha".');
   const icono = readFileSync(join(RAIZ, 'public/favicon.svg'), 'utf8');
   assert.equal(pintarIcono(icono, NEGOCIO), icono, 'Ejecuta "npm run ficha".');
   const azul = pintarIcono(icono, { colores: { principal: '#1d4ed8' } });
@@ -39,6 +39,15 @@ test('pintarIndex escapa los textos y respeta los signos $', () => {
 
 test('pintarIndex avisa si no encuentra dónde escribir', () => {
   assert.throws(() => pintarIndex('<html></html>', NEGOCIO), /title/);
+});
+
+test('pintarCarga pone el nombre del negocio en la pantalla de carga', () => {
+  const html = '<div class="carga-inicial__marca">Otro</div>';
+  assert.equal(
+    pintarCarga(html, { nombre: 'Pérez & "Hijos"' }),
+    '<div class="carga-inicial__marca">Pérez &amp; &quot;Hijos&quot;</div>',
+  );
+  assert.throws(() => pintarCarga('<div></div>', NEGOCIO), /pantalla de carga/);
 });
 
 test('faltantes detecta las imágenes que no llegaron', () => {

@@ -42,6 +42,16 @@ export function pintarIndex(html, ficha) {
   );
 }
 
+/** Nombre del negocio en la pantalla de carga de src/index.html (se ve antes de que Angular arranque). */
+export function pintarCarga(html, ficha) {
+  return reemplazar(
+    html,
+    /<div class="carga-inicial__marca">[^<]*<\/div>/,
+    `<div class="carga-inicial__marca">${escapar(ficha.nombre)}</div>`,
+    'la marca de la pantalla de carga',
+  );
+}
+
 /** Icono de la pestaña: una rueda con el color de la marca. */
 export function pintarIcono(svg, { colores }) {
   return svg.replace(/(fill|stroke)="#(?!17191b)[0-9a-f]{6}"/gi, `$1="${colores.principal}"`);
@@ -86,7 +96,7 @@ function aplicar() {
   if (errores.length > 0)
     throw new Error(`Corrige src/negocio/ficha.ts:\n  - ${errores.join('\n  - ')}`);
 
-  escribirSiCambia('src/index.html', pintarIndex);
+  escribirSiCambia('src/index.html', (html, ficha) => pintarCarga(pintarIndex(html, ficha), ficha));
   escribirSiCambia('public/favicon.svg', pintarIcono);
   console.log(`✔ Ficha de ${NEGOCIO.nombre} lista.`);
 }

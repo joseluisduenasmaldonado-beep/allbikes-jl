@@ -7,8 +7,31 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>
+    /* Pantalla de carga: se ve de inmediato y desaparece cuando Angular arranca.
+       Evita la pantalla en blanco mientras se descarga y ejecuta el JavaScript. */
+    .carga-inicial {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1.25rem; background: #17191b; color: #ff7a18;
+      font-family: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+    }
+    .carga-inicial__marca { font-size: 2.4rem; font-weight: 700; letter-spacing: .05em; }
+    .carga-inicial__giro {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 4px solid #3a2a1c; border-top-color: #ff7a18;
+      animation: carga-giro .8s linear infinite;
+    }
+    @keyframes carga-giro { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .carga-inicial__giro { animation: none; } }
+  </style>
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <div class="carga-inicial" aria-hidden="true">
+      <div class="carga-inicial__marca">All Bikes JL</div>
+      <div class="carga-inicial__giro"></div>
+    </div>
+  </app-root>
 </body>
 </html>
