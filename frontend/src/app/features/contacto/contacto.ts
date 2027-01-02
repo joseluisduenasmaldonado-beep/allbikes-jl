@@ -1,9 +1,10 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { mensajeDeError } from '../../core/models/api.model';
 import { ContactoService } from '../../core/services/contacto.service';
 import { VERSION } from '../../core/services/version.token';
+import { enfocarPrimerError } from '../../core/utils/formulario';
 
 @Component({
   selector: 'app-contacto',
@@ -14,6 +15,7 @@ import { VERSION } from '../../core/services/version.token';
 export class ContactoComponent {
   private readonly api = inject(ContactoService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly avisoVersion = inject(VERSION).piezas.avisoFormulario ?? null;
   protected readonly enviando = signal(false);
@@ -35,6 +37,7 @@ export class ContactoComponent {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.aviso.set({ tipo: 'error', texto: 'Completa todos los campos.' });
+      enfocarPrimerError(this.form, this.elemento);
       return;
     }
 

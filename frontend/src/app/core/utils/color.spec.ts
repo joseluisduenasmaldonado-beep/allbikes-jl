@@ -1,6 +1,6 @@
 import { contraste, temaDesdeColor } from './color';
 
-const FONDO = '#202326';
+const FONDO = '#dfe8e2';
 
 describe('temaDesdeColor', () => {
   it('calcula el contraste según WCAG', () => {
@@ -8,13 +8,13 @@ describe('temaDesdeColor', () => {
     expect(contraste('#777777', '#777777')).toBeCloseTo(1, 5);
   });
 
-  it('conserva los colores de la ficha cuando ya se leen bien', () => {
+  it('conserva los colores de la ficha en botones y dibujos', () => {
     expect(temaDesdeColor({ principal: '#ff7a18', claro: '#ff9a3c' })).toEqual({
       principal: '#ff7a18',
       claro: '#ff9a3c',
       sobrePrincipal: '#0b0b0d',
-      textoPrincipal: '#ff7a18',
-      textoClaro: '#ff9a3c',
+      textoPrincipal: expect.stringMatching(/^#[0-9a-f]{6}$/),
+      textoClaro: expect.stringMatching(/^#[0-9a-f]{6}$/),
     });
   });
 

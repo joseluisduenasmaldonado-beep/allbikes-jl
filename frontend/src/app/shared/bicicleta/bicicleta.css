@@ -1,7 +1,7 @@
 :host {
-  --metal: #cfd3d6;
-  --goma: #0d0e0f;
-  --marca: var(--primary-text);
+  --metal: #f4f6f5;
+  --goma: #17201d;
+  --marca: var(--primary);
 
   fill: none;
   stroke: var(--metal);
@@ -88,11 +88,11 @@
 
 /* Con una pieza elegida, el resto queda en gris y ella toma el color de la marca. */
 :host([data-pieza]) {
-  --metal: #70767c;
-  --goma: #4a4f55;
+  --metal: #93a39b;
+  --goma: #6b7c74;
 }
 :host([data-pieza]) .tubo {
-  stroke: #5b6167;
+  stroke: #84958d;
 }
 :host([data-pieza='frenos']) .frenos,
 :host([data-pieza='llantas']) .llantas,

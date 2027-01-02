@@ -16,11 +16,11 @@ describe('NegocioService', () => {
   afterEach(() => document.documentElement.removeAttribute('style'));
 
   it('pasa los colores de la ficha a las variables de estilo', () => {
-    crear({ colores: { principal: '#0a1a4f' } });
+    crear({ colores: { principal: '#f2c230' } });
     TestBed.tick();
-    expect(variable('--primary')).toBe('#0a1a4f');
-    expect(variable('--on-primary')).toBe('#ffffff');
-    expect(variable('--primary-text')).not.toBe('#0a1a4f');
+    expect(variable('--primary')).toBe('#f2c230');
+    expect(variable('--on-primary')).toBe('#0b0b0d');
+    expect(variable('--primary-text')).not.toBe('#f2c230');
   });
 
   it('arma los enlaces de contacto y omite los datos vacíos', () => {

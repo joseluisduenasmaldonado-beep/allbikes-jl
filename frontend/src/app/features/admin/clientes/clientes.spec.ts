@@ -43,6 +43,9 @@ describe('ClientesComponent', () => {
   afterEach(() => http.verify());
 
   it('crea un cliente y recarga la lista', () => {
+    expect(el.querySelector('form')).toBeNull();
+    el.querySelector<HTMLButtonElement>('#boton-nuevo')!.click();
+    fixture.detectChanges();
     escribir('nombre', 'Marta Ruiz');
     escribir('telefono', '3027778899');
     enviar();
@@ -52,6 +55,7 @@ describe('ClientesComponent', () => {
     http.expectOne({ method: 'GET', url: URL }).flush([...CLIENTES]);
     fixture.detectChanges();
     expect(el.textContent).toContain('Cliente creado.');
+    expect(el.querySelector('form')).toBeNull();
   });
 
   it('edita con PUT usando los datos cargados en el formulario', () => {

@@ -1,4 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { textoCita } from '../utils/fecha';
 
 const FECHA_HORA = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
 const FECHA = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -40,5 +41,21 @@ export class PesosPipe implements PipeTransform {
   transform(valor: string | number | null | undefined): string {
     const numero = Number(valor ?? 0);
     return Number.isFinite(numero) ? PESOS.format(numero) : String(valor);
+  }
+}
+
+/** "dom 3 ene, 10:00" a partir de la fecha y la hora de una cita. */
+@Pipe({ name: 'cita' })
+export class CitaPipe implements PipeTransform {
+  transform(fecha: string, hora?: string | null): string {
+    return textoCita(fecha, hora);
+  }
+}
+
+/** Enlace para llamar desde el celular. */
+@Pipe({ name: 'llamar' })
+export class LlamarPipe implements PipeTransform {
+  transform(telefono: string): string {
+    return `tel:${telefono.replace(/[^\d+]/g, '')}`;
   }
 }

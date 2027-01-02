@@ -1,3 +1,4 @@
+import { fechaIso } from '../app/core/utils/fecha';
 import {
   HttpClient,
   HttpErrorResponse,
@@ -23,7 +24,7 @@ const RESERVA = {
   phone: '555 010 0199',
   email: 'prueba@example.com',
   services: ['Ajuste de frenos'],
-  date: '2027-01-15',
+  date: fechaIso(new Date(Date.now() + 86_400_000)),
   time: '09:30',
   notes: ' ',
 };

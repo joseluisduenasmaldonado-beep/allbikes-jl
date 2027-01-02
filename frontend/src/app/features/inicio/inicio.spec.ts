@@ -25,8 +25,8 @@ const pintar = (cambios?: Partial<FichaNegocio>): HTMLElement => crear(cambios).
 
 describe('InicioComponent', () => {
   it('no muestra los datos que la ficha deja vacíos', () => {
-    const el = pintar({ contacto: {}, horario: '', mapaUrl: '', logo: '', credito: undefined });
-    for (const selector of ['.contacto-directo', '.mapa', '.brand img', '.footer__credito']) {
+    const el = pintar({ contacto: {}, horario: '', mapaUrl: '', ubicacionEjemplo: false, logo: '', credito: undefined });
+    for (const selector of ['.contacto-directo', '.mapa', 'app-croquis', '.brand img', '.footer__credito']) {
       expect(el.querySelector(selector), selector).toBeNull();
     }
   });
@@ -73,6 +73,16 @@ describe('InicioComponent', () => {
     const [frenos] = el.querySelectorAll('.servicio');
     expect(frenos.textContent).toMatch(/Desde\s*\$\s25\.000\s*45 min/);
     expect(frenos.querySelector('[data-pieza="frenos"]')).not.toBeNull();
+  });
+
+  it('muestra el croquis de ejemplo solo mientras no hay un mapa real', () => {
+    const el = pintar({ mapaUrl: undefined, ubicacionEjemplo: true });
+    expect(el.querySelector('iframe')).toBeNull();
+    expect(el.querySelector('app-croquis')?.textContent).toContain('Ubicación de ejemplo');
+    TestBed.resetTestingModule();
+    const real = pintar({ mapaUrl: 'https://www.google.com/maps/embed?pb=x', ubicacionEjemplo: true });
+    expect(real.querySelector('app-croquis')).toBeNull();
+    expect(real.querySelector('iframe')).not.toBeNull();
   });
 
   it('el menú se abre con el botón y se cierra al elegir una sección o con Escape', () => {

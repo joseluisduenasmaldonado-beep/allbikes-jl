@@ -7,8 +7,8 @@ import { AdminReservasComponent } from './admin-reservas';
 
 const URL = `${environment.apiUrl}/reservas`;
 const RESERVAS: Reserva[] = [
-  { id: 1, name: 'Ana', phone: '300', email: 'ana@correo.co', date: '2026-12-20', time: '09:30:00', notes: null, estado: 'pendiente', services: ['Frenos'], created_at: '2026-12-17T10:00:00.000Z' },
-  { id: 2, name: 'Luis', phone: '301', email: 'luis@correo.co', date: '2026-12-21', time: null, notes: 'Llega tarde', estado: 'confirmada', services: ['Cambios'], created_at: '2026-12-17T11:00:00.000Z' },
+  { id: 1, name: 'Ana', phone: '300', email: 'ana@correo.co', date: '2099-12-20', time: '09:30:00', notes: null, estado: 'pendiente', services: ['Frenos'], created_at: '2026-12-17T10:00:00.000Z' },
+  { id: 2, name: 'Luis', phone: '301', email: 'luis@correo.co', date: '2099-12-21', time: null, notes: 'Llega tarde', estado: 'confirmada', services: ['Cambios'], created_at: '2026-12-17T11:00:00.000Z' },
 ];
 
 describe('AdminReservasComponent', () => {
@@ -50,6 +50,16 @@ describe('AdminReservasComponent', () => {
     fixture.componentRef.setInput('estado', 'otro');
     fixture.detectChanges();
     expect(nombres()).toEqual(['Ana', 'Luis']);
+  });
+
+  it('pone primero las próximas y separa las anteriores', () => {
+    const otra = (id: number, name: string, date: string): Reserva => ({ ...RESERVAS[0], id, name, date });
+    [...el.querySelectorAll('button')].find((b) => b.textContent === 'Actualizar')!.click();
+    http.expectOne(URL).flush([otra(3, 'Ayer', '2026-01-02'), otra(4, 'Antier', '2026-01-01'), RESERVAS[1], RESERVAS[0]]);
+    fixture.detectChanges();
+    expect(nombres()).toEqual(['Ana', 'Luis', 'Ayer', 'Antier']);
+    expect([...el.querySelectorAll('.admin-grupo')].map((g) => g.textContent)).toEqual(['Próximas', 'Anteriores']);
+    expect(el.querySelector('.admin-item__contacto a')?.getAttribute('href')).toBe('tel:300');
   });
 
   it('cambia el estado con PATCH', () => {

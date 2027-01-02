@@ -7,6 +7,7 @@ import { ServicioSeleccionadoService } from '../../core/services/servicio-selecc
 import { VERSION } from '../../core/services/version.token';
 import { DetallePiezaComponent } from '../../shared/bicicleta/detalle-pieza';
 import { PaisajeComponent } from '../../shared/bicicleta/paisaje';
+import { CroquisComponent } from '../../shared/croquis/croquis';
 import { ContactoComponent } from '../contacto/contacto';
 import { ReservasComponent } from '../reservas/reservas';
 
@@ -19,6 +20,7 @@ import { ReservasComponent } from '../reservas/reservas';
     ReservasComponent,
     ContactoComponent,
     PaisajeComponent,
+    CroquisComponent,
     DetallePiezaComponent,
     PesosPipe,
     DuracionPipe,

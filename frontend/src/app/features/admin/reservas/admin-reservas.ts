@@ -2,13 +2,15 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, li
 import { ESTADOS_RESERVA } from '../../../core/models/admin.model';
 import { mensajeDeError } from '../../../core/models/api.model';
 import { EstadoReserva, Reserva } from '../../../core/models/reserva.model';
-import { FechaHoraPipe, FechaPipe } from '../../../core/pipes/formato.pipes';
+import { CitaPipe, FechaHoraPipe, LlamarPipe } from '../../../core/pipes/formato.pipes';
 import { ReservasService } from '../../../core/services/reservas.service';
+import { fechaIso } from '../../../core/utils/fecha';
+import { agendaDeReservas } from '../../../core/utils/resumen';
 import { BotonEliminarComponent } from '../../../shared/boton-eliminar';
 
 @Component({
   selector: 'app-admin-reservas',
-  imports: [BotonEliminarComponent, FechaPipe, FechaHoraPipe],
+  imports: [BotonEliminarComponent, CitaPipe, FechaHoraPipe, LlamarPipe],
   templateUrl: './admin-reservas.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -27,6 +29,14 @@ export class AdminReservasComponent implements OnInit {
   protected readonly visibles = computed(() => {
     const filtro = this.filtro();
     return filtro ? this.reservas().filter((r) => r.estado === filtro) : this.reservas();
+  });
+
+  protected readonly grupos = computed(() => {
+    const { proximas, anteriores } = agendaDeReservas(this.visibles(), fechaIso());
+    return [
+      { titulo: 'Próximas', reservas: proximas },
+      { titulo: 'Anteriores', reservas: anteriores },
+    ].filter((g) => g.reservas.length);
   });
 
   ngOnInit(): void {

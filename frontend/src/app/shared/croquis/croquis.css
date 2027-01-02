@@ -1,0 +1,72 @@
+figure {
+  margin: 0;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius);
+  background: #e3ebe2;
+}
+
+figcaption {
+  margin-top: 0.6rem;
+  color: var(--muted);
+}
+
+.cerro {
+  fill: #b9d2c5;
+}
+.cerro--alto {
+  fill: #a3c4b9;
+}
+.rio,
+.calles,
+.avenida,
+.ruta {
+  fill: none;
+  stroke-linejoin: round;
+}
+.rio {
+  stroke: #a9d0dc;
+  stroke-width: 20;
+}
+.calles {
+  stroke: #fff;
+  stroke-width: 13;
+}
+.avenida {
+  stroke: #fff;
+  stroke-width: 24;
+}
+.parque {
+  fill: #c3dcb9;
+}
+.arboles {
+  fill: #7fa88c;
+}
+.fuente {
+  fill: #a9d0dc;
+}
+/* El recorrido repite la línea de la vía de la portada. */
+.ruta {
+  stroke: var(--primary);
+  stroke-width: 6;
+  stroke-dasharray: 16 10;
+}
+.marcador ellipse {
+  fill: rgb(27 41 37 / 30%);
+}
+.marcador path {
+  fill: var(--primary);
+  stroke: var(--text);
+  stroke-width: 3;
+}
+.marcador circle {
+  fill: #fff;
+  stroke: var(--text);
+  stroke-width: 3;
+}
+.marcador .eje {
+  fill: var(--text);
+}

@@ -5,7 +5,10 @@ import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { sesionInterceptor } from '../../core/interceptors/sesion.interceptor';
 import { ServicioSeleccionadoService } from '../../core/services/servicio-seleccionado.service';
+import { fechaIso, textoCita } from '../../core/utils/fecha';
 import { ReservasComponent } from './reservas';
+
+const MANANA = fechaIso(new Date(Date.now() + 86_400_000));
 
 describe('ReservasComponent', () => {
   let fixture: ComponentFixture<ReservasComponent>;
@@ -44,6 +47,26 @@ describe('ReservasComponent', () => {
     expect(el.textContent).toContain('Selecciona al menos un servicio.');
   });
 
+  it('lleva al primer campo con error', () => {
+    document.body.append(el);
+    enviar();
+    expect(document.activeElement).toBe(el.querySelector('input[type="checkbox"]'));
+    el.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+    enviar();
+    expect(document.activeElement?.getAttribute('formControlName')).toBe('date');
+    el.remove();
+  });
+
+  it('explica los límites de fecha y hora sin esperar al servidor', () => {
+    el.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+    escribir('date', '2099-01-15');
+    escribir('time', '23:00');
+    enviar();
+    http.expectNone(`${environment.apiUrl}/reservas`);
+    expect(el.textContent).toContain('Elige un día entre hoy y dentro de 6 meses.');
+    expect(el.textContent).toContain('Elige una hora entre las 06:00 y las 20:00.');
+  });
+
   it('marca el servicio elegido desde una tarjeta', async () => {
     TestBed.inject(ServicioSeleccionadoService).seleccionar('Ajuste de cambios');
     fixture.detectChanges();
@@ -69,7 +92,7 @@ describe('ReservasComponent', () => {
 
   it('envía la reserva válida y muestra la confirmación', () => {
     el.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
-    escribir('date', '2099-01-15');
+    escribir('date', MANANA);
     escribir('name', 'Ana');
     escribir('phone', '3001234567');
     escribir('email', 'ana@correo.com');
@@ -80,17 +103,26 @@ describe('ReservasComponent', () => {
     expect(req.request.body).toMatchObject({
       name: 'Ana',
       services: ['Ajuste de frenos'],
-      date: '2099-01-15',
+      date: MANANA,
     });
     req.flush({ id: 1, message: 'Reserva creada.' });
     fixture.detectChanges();
 
     expect(el.querySelector('.form-msg')?.textContent).toContain('Reserva registrada');
+    // El tiquete conserva la cita aunque el formulario quede limpio, hasta que se empieza otra.
+    const tiquete = () => el.querySelector('.tiquete')!.textContent;
+    expect(tiquete()).toContain('Cita registrada');
+    expect(tiquete()).toContain('Ajuste de frenos');
+    expect(tiquete()).toContain(textoCita(MANANA));
+    el.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[3].click();
+    fixture.detectChanges();
+    expect(tiquete()).not.toContain('Cita registrada');
+    expect(tiquete()).not.toContain('Ajuste de frenos');
   });
 
   it('muestra el mensaje de error que devuelve el backend', () => {
     el.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
-    escribir('date', '2099-01-15');
+    escribir('date', MANANA);
     escribir('name', 'Ana');
     escribir('phone', '3001234567');
     escribir('email', 'ana@correo.com');

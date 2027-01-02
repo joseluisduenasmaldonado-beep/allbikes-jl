@@ -1,41 +1,70 @@
 <div class="admin-titulo">
   <h1>Clientes</h1>
+  @if (!formAbierto()) {
+    <button type="button" id="boton-nuevo" class="btn btn--accent" (click)="abrir()">
+      Nuevo cliente
+    </button>
+  }
 </div>
 
-<form class="reservation-form admin-form" [formGroup]="form" (ngSubmit)="guardar()" novalidate aria-labelledby="titulo-form-cliente">
-  <h2 id="titulo-form-cliente" class="admin-form__titulo">{{ editando() ? 'Editar a ' + editando()!.nombre : 'Nuevo cliente' }}</h2>
-  <div class="form-row">
+@if (formAbierto()) {
+  <form
+    class="reservation-form admin-form"
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+    novalidate
+    aria-labelledby="titulo-form-cliente"
+  >
+    <h2 id="titulo-form-cliente" class="admin-form__titulo">
+      {{ editando() ? 'Editar a ' + editando()!.nombre : 'Nuevo cliente' }}
+    </h2>
+    <div class="form-row">
+      <label>
+        Nombre
+        <input
+          id="cliente-nombre"
+          type="text"
+          formControlName="nombre"
+          maxlength="100"
+          [attr.aria-invalid]="invalido('nombre')"
+        />
+        @if (invalido('nombre')) {
+          <span class="field-error">Escribe el nombre.</span>
+        }
+      </label>
+      <label>
+        Teléfono
+        <input
+          type="tel"
+          formControlName="telefono"
+          maxlength="20"
+          [attr.aria-invalid]="invalido('telefono')"
+        />
+        @if (invalido('telefono')) {
+          <span class="field-error">Escribe el teléfono.</span>
+        }
+      </label>
+    </div>
     <label>
-      Nombre
-      <input id="cliente-nombre" type="text" formControlName="nombre" maxlength="100" [attr.aria-invalid]="invalido('nombre')" />
-      @if (invalido('nombre')) {
-        <span class="field-error">Escribe el nombre.</span>
+      Correo (opcional)
+      <input
+        type="email"
+        formControlName="email"
+        maxlength="100"
+        [attr.aria-invalid]="invalido('email')"
+      />
+      @if (invalido('email')) {
+        <span class="field-error">Escribe un correo válido.</span>
       }
     </label>
-    <label>
-      Teléfono
-      <input type="tel" formControlName="telefono" maxlength="20" [attr.aria-invalid]="invalido('telefono')" />
-      @if (invalido('telefono')) {
-        <span class="field-error">Escribe el teléfono.</span>
-      }
-    </label>
-  </div>
-  <label>
-    Correo (opcional)
-    <input type="email" formControlName="email" maxlength="100" [attr.aria-invalid]="invalido('email')" />
-    @if (invalido('email')) {
-      <span class="field-error">Escribe un correo válido.</span>
-    }
-  </label>
-  <div class="actions">
-    <button type="submit" class="btn btn--accent" [disabled]="guardando()">
-      {{ guardando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Crear cliente' }}
-    </button>
-    @if (editando()) {
+    <div class="actions">
+      <button type="submit" class="btn btn--accent" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Crear cliente' }}
+      </button>
       <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
-    }
-  </div>
-</form>
+    </div>
+  </form>
+}
 
 <p class="form-msg form-msg--ok" role="status">{{ aviso() }}</p>
 @if (error(); as mensaje) {
@@ -45,7 +74,11 @@
 <div class="admin-filtros">
   <label>
     Buscar
-    <input type="search" placeholder="Nombre, teléfono o correo" (input)="busqueda.set($any($event.target).value)" />
+    <input
+      type="search"
+      placeholder="Nombre, teléfono o correo"
+      (input)="busqueda.set($any($event.target).value)"
+    />
   </label>
 </div>
 
@@ -57,15 +90,29 @@
       <li class="admin-item">
         <div class="admin-item__principal">
           <strong class="admin-item__nombre">{{ c.nombre }}</strong>
-          <span class="muted">{{ c.telefono }}{{ c.email ? ' · ' + c.email : '' }}</span>
+          <span class="admin-item__contacto">
+            <a [href]="c.telefono | llamar">{{ c.telefono }}</a>
+            @if (c.email) {
+              <a [href]="'mailto:' + c.email">{{ c.email }}</a>
+            }
+          </span>
         </div>
         <div class="admin-item__acciones">
-          <button type="button" class="btn" [attr.aria-label]="'Editar a ' + c.nombre" (click)="editar(c)">Editar</button>
+          <button
+            type="button"
+            class="btn"
+            [attr.aria-label]="'Editar a ' + c.nombre"
+            (click)="editar(c)"
+          >
+            Editar
+          </button>
           <app-boton-eliminar [que]="'al cliente ' + c.nombre" (confirmado)="eliminar(c)" />
         </div>
       </li>
     } @empty {
-      <li class="muted">{{ busqueda() ? 'Ningún cliente coincide con la búsqueda.' : 'Todavía no hay clientes.' }}</li>
+      <li class="muted">
+        {{ busqueda() ? 'Ningún cliente coincide con la búsqueda.' : 'Todavía no hay clientes.' }}
+      </li>
     }
   </ul>
 }

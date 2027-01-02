@@ -40,7 +40,7 @@
 
 <main id="contenido">
   <!-- INICIO -->
-  <section id="inicio" class="portada" aria-labelledby="hero-title">
+  <section id="inicio" class="portada" [class.portada--foto]="ficha().portada" aria-labelledby="hero-title">
     <div class="portada__imagen">
       @if (ficha().portada; as foto) {
         <img [src]="'assets/' + foto.archivo" [alt]="foto.alt" />
@@ -142,6 +142,8 @@
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
+      } @else if (ficha().ubicacionEjemplo) {
+        <app-croquis />
       }
     </section>
   </div>

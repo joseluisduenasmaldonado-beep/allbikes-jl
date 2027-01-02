@@ -1,16 +1,35 @@
 <div class="admin-titulo">
   <h1>Bicicletas</h1>
+  @if (clientes().length && !formAbierto()) {
+    <button type="button" id="boton-nuevo" class="btn btn--accent" (click)="abrir()">
+      Nueva bicicleta
+    </button>
+  }
 </div>
 
 @if (!cargando() && clientes().length === 0) {
-  <p class="muted">Primero registra al dueño en <strong>Clientes</strong>; luego podrás añadir sus bicicletas.</p>
-} @else {
-  <form class="reservation-form admin-form" [formGroup]="form" (ngSubmit)="guardar()" novalidate aria-labelledby="titulo-form-bici">
-    <h2 id="titulo-form-bici" class="admin-form__titulo">{{ editando() ? 'Editar bicicleta' : 'Nueva bicicleta' }}</h2>
+  <p class="muted">
+    Primero registra al dueño en <strong>Clientes</strong>; luego podrás añadir sus bicicletas.
+  </p>
+} @else if (formAbierto()) {
+  <form
+    class="reservation-form admin-form"
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+    novalidate
+    aria-labelledby="titulo-form-bici"
+  >
+    <h2 id="titulo-form-bici" class="admin-form__titulo">
+      {{ editando() ? 'Editar bicicleta' : 'Nueva bicicleta' }}
+    </h2>
     <div class="form-row">
       <label>
         Cliente
-        <select id="bici-cliente" formControlName="cliente_id" [attr.aria-invalid]="invalido('cliente_id')">
+        <select
+          id="bici-cliente"
+          formControlName="cliente_id"
+          [attr.aria-invalid]="invalido('cliente_id')"
+        >
           <option value="">Elige un cliente</option>
           @for (c of clientes(); track c.id) {
             <option [value]="c.id">{{ c.nombre }} · {{ c.telefono }}</option>
@@ -22,7 +41,12 @@
       </label>
       <label>
         Marca
-        <input type="text" formControlName="marca" maxlength="50" [attr.aria-invalid]="invalido('marca')" />
+        <input
+          type="text"
+          formControlName="marca"
+          maxlength="50"
+          [attr.aria-invalid]="invalido('marca')"
+        />
         @if (invalido('marca')) {
           <span class="field-error">Escribe la marca.</span>
         }
@@ -39,7 +63,13 @@
       </label>
       <label>
         Año (opcional)
-        <input type="text" formControlName="anio" maxlength="4" inputmode="numeric" [attr.aria-invalid]="invalido('anio')" />
+        <input
+          type="text"
+          formControlName="anio"
+          maxlength="4"
+          inputmode="numeric"
+          [attr.aria-invalid]="invalido('anio')"
+        />
         @if (invalido('anio')) {
           <span class="field-error">Entre 1950 y {{ anioMax }}.</span>
         }
@@ -49,9 +79,7 @@
       <button type="submit" class="btn btn--accent" [disabled]="guardando()">
         {{ guardando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Registrar bicicleta' }}
       </button>
-      @if (editando()) {
-        <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
-      }
+      <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
     </div>
   </form>
 }
@@ -73,8 +101,18 @@
           <span>Dueño: {{ b.cliente }}</span>
         </div>
         <div class="admin-item__acciones">
-          <button type="button" class="btn" [attr.aria-label]="'Editar la bicicleta ' + b.marca + ' de ' + b.cliente" (click)="editar(b)">Editar</button>
-          <app-boton-eliminar [que]="'la bicicleta ' + b.marca + ' de ' + b.cliente" (confirmado)="eliminar(b)" />
+          <button
+            type="button"
+            class="btn"
+            [attr.aria-label]="'Editar la bicicleta ' + b.marca + ' de ' + b.cliente"
+            (click)="editar(b)"
+          >
+            Editar
+          </button>
+          <app-boton-eliminar
+            [que]="'la bicicleta ' + b.marca + ' de ' + b.cliente"
+            (confirmado)="eliminar(b)"
+          />
         </div>
       </li>
     } @empty {

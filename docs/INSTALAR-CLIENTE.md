@@ -37,7 +37,10 @@ demostración.
 ## 2. Ficha del negocio
 
 Edita `frontend/src/negocio/ficha.ts` con los datos del cliente. Cambia también `id`, y las imágenes van en
-`frontend/src/assets/`. Después:
+`frontend/src/assets/`. Quita `ubicacionEjemplo` y pon en `mapaUrl` el enlace de Google Maps > Compartir > Insertar un
+mapa; cambia también el `horario`, que es de ejemplo. Las reservas aceptan horas de 06:00 a 20:00: si el negocio
+atiende en otro horario, cambia el límite en `backend/src/validators/reservas.validator.js` y en
+`frontend/src/app/core/utils/fecha.ts`. Después:
 
 ```bash
 cd frontend

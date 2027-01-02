@@ -19,6 +19,8 @@ export interface FichaNegocio {
   horario?: string;
   /** Enlace de Google Maps > Compartir > Insertar un mapa (solo la dirección, sin <iframe>). */
   mapaUrl?: string;
+  /** Para muestras sin dirección real: dibuja un croquis con el aviso "Ubicación de ejemplo". */
+  ubicacionEjemplo?: boolean;
   /** Quien desarrolla el sitio, para el pie de página. */
   credito?: { nombre: string; url?: string };
 }
