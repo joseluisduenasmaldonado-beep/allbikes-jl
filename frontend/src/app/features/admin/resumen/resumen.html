@@ -21,7 +21,11 @@
               <strong>{{ cita.name }}</strong>
               <span class="muted">{{ cita.services.join(', ') }}</span>
             </span>
-            <span class="muted estado">{{ textoEstado(cita.estado) }}</span>
+            <span class="estado"
+              ><span class="estado-texto" [attr.data-estado]="cita.estado">{{
+                textoEstado(cita.estado)
+              }}</span></span
+            >
           </li>
         } @empty {
           <li class="muted">No hay citas para hoy.</li>
@@ -34,10 +38,10 @@
       <ul class="agenda">
         @for (reserva of r.porConfirmar; track reserva.id) {
           <li>
-            <span class="hora">{{ reserva.date | fecha }}</span>
+            <span class="hora">{{ reserva.date | cita: reserva.time }}</span>
             <span class="detalle">
               <strong>{{ reserva.name }}</strong>
-              <span class="muted">{{ reserva.phone }}</span>
+              <a [href]="reserva.phone | llamar">{{ reserva.phone }}</a>
             </span>
           </li>
         } @empty {

@@ -16,9 +16,9 @@ import { TuNegocioDemoComponent } from './tu-negocio';
       </p>
       <div class="barra__acciones">
         @if (enPanel()) {
-          <a class="btn btn--accent" routerLink="/">Ver la página</a>
+          <a class="btn btn--tinta" routerLink="/">Ver la página</a>
         } @else {
-          <button type="button" class="btn btn--accent" (click)="acceso.entrar()">
+          <button type="button" class="btn btn--tinta" (click)="acceso.entrar()">
             Probar el panel
           </button>
         }
@@ -35,8 +35,7 @@ import { TuNegocioDemoComponent } from './tu-negocio';
       justify-content: center;
       gap: 0.5rem 1.5rem;
       padding: 0.6rem 1rem;
-      background: var(--surface);
-      border-bottom: 1px solid var(--primary-text);
+      background: var(--flor);
     }
     .barra__texto {
       margin: 0;
@@ -47,6 +46,21 @@ import { TuNegocioDemoComponent } from './tu-negocio';
       flex-wrap: wrap;
       justify-content: center;
       gap: 0.5rem;
+    }
+    @media (max-width: 600px) {
+      .barra {
+        padding: 0.5rem 0.75rem;
+      }
+      .barra__texto {
+        font-size: 0.85rem;
+        line-height: 1.35;
+      }
+      .barra__acciones {
+        gap: 0.35rem;
+        font-size: 0.82rem;
+        white-space: nowrap;
+        --relleno-boton: 0.5rem;
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

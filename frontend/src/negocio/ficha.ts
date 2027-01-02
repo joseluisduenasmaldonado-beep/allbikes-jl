@@ -52,7 +52,8 @@ export const NEGOCIO: FichaNegocio = {
     },
   ],
   contacto: {},
+  horario: 'Todos los días, 6:00 a. m. a 8:00 p. m.',
   credito: { nombre: 'NEW TECH' },
-  mapaUrl:
-    'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d211.55357707618657!2d-72.98329753254785!3d5.882345946723143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1ses!2sco!4v1780101568650!5m2!1ses!2sco',
+  // Taller de muestra: sin dirección real. En un cliente, quitar esta línea y poner mapaUrl.
+  ubicacionEjemplo: true,
 };

@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, OnInit, afterNextRender, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { Bicicleta, Cliente, DatosBicicleta } from '../../../core/models/admin.model';
 import { mensajeDeError } from '../../../core/models/api.model';
 import { BicicletasService } from '../../../core/services/bicicletas.service';
 import { ClientesService } from '../../../core/services/clientes.service';
+import { enfocarPrimerError } from '../../../core/utils/formulario';
 import { BotonEliminarComponent } from '../../../shared/boton-eliminar';
 
 const ANIO_MAX = new Date().getFullYear() + 1;
@@ -19,11 +20,14 @@ export class BicicletasComponent implements OnInit {
   private readonly api = inject(BicicletasService);
   private readonly clientesApi = inject(ClientesService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly injector = inject(Injector);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly anioMax = ANIO_MAX;
   protected readonly bicicletas = signal<Bicicleta[]>([]);
   protected readonly clientes = signal<Cliente[]>([]);
   protected readonly cargando = signal(true);
+  protected readonly formAbierto = signal(false);
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly aviso = signal<string | null>(null);
@@ -56,6 +60,18 @@ export class BicicletasComponent implements OnInit {
     });
   }
 
+  protected abrir(): void {
+    this.formAbierto.set(true);
+    this.enfocar('#bici-cliente');
+  }
+
+  /** Espera a que la pantalla cambie: el elemento puede no existir todavía. */
+  private enfocar(selector: string): void {
+    afterNextRender(() => this.elemento.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
   protected invalido(campo: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[campo];
     return control.invalid && control.touched;
@@ -71,12 +87,14 @@ export class BicicletasComponent implements OnInit {
       color: bici.color ?? '',
       anio: bici.anio ? String(bici.anio) : '',
     });
-    document.getElementById('bici-cliente')?.focus();
+    this.abrir();
   }
 
   protected cancelar(): void {
     this.editando.set(null);
     this.form.reset();
+    this.formAbierto.set(false);
+    this.enfocar('#boton-nuevo');
   }
 
   protected guardar(): void {
@@ -85,6 +103,7 @@ export class BicicletasComponent implements OnInit {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.error.set('Revisa los campos marcados.');
+      enfocarPrimerError(this.form, this.elemento);
       return;
     }
     const valores = this.form.getRawValue();

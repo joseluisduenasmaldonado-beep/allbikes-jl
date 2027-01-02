@@ -51,6 +51,7 @@ describe('ResumenComponent', () => {
     expect(el.textContent).toContain('GW Zebra de Luis');
     expect(el.textContent).toContain('Nada en proceso.');
     expect([...el.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      'tel:300',
       '/admin/reservas?estado=pendiente',
       '/admin/ordenes?estado=lista',
     ]);

@@ -21,33 +21,45 @@
 @if (cargando()) {
   <p class="muted" role="status">Cargando reservas…</p>
 } @else {
-  <ul class="admin-lista" aria-label="Reservas">
-    @for (r of visibles(); track r.id) {
-      <li class="admin-item">
-        <div class="admin-item__principal">
-          <strong class="admin-item__nombre">{{ r.name }}</strong>
-          <span>{{ r.date | fecha }}{{ r.time ? ' · ' + r.time.slice(0, 5) : '' }}</span>
-          <span class="muted">{{ r.services.join(', ') }}</span>
-          <span class="muted">{{ r.phone }} · {{ r.email }}</span>
-          @if (r.notes) {
-            <span class="admin-item__notas">{{ r.notes }}</span>
-          }
-          <span class="muted admin-item__fecha">Recibida: {{ r.created_at | fechaHora }}</span>
-        </div>
-        <div class="admin-item__acciones">
-          <label>
-            <span class="sr-only">Estado de la reserva de {{ r.name }}</span>
-            <select [value]="r.estado" (change)="cambiarEstado(r, $any($event.target).value)">
-              @for (e of estados; track e.valor) {
-                <option [value]="e.valor" [selected]="e.valor === r.estado">{{ e.texto }}</option>
-              }
-            </select>
-          </label>
-          <app-boton-eliminar [que]="'la reserva de ' + r.name" (confirmado)="eliminar(r)" />
-        </div>
-      </li>
-    } @empty {
-      <li class="muted">{{ filtro() ? 'No hay reservas con ese estado.' : 'No hay reservas registradas.' }}</li>
-    }
-  </ul>
+  @for (grupo of grupos(); track grupo.titulo) {
+    <h2 class="admin-grupo">{{ grupo.titulo }}</h2>
+    <ul class="admin-lista" [attr.aria-label]="'Reservas: ' + grupo.titulo">
+      @for (r of grupo.reservas; track r.id) {
+        <li class="admin-item">
+          <div class="admin-item__principal">
+            <strong class="admin-item__nombre">{{ r.name }}</strong>
+            <span>{{ r.date | cita: r.time }}</span>
+            <span class="muted">{{ r.services.join(', ') }}</span>
+            <span class="admin-item__contacto">
+              <a [href]="r.phone | llamar">{{ r.phone }}</a>
+              <a [href]="'mailto:' + r.email">{{ r.email }}</a>
+            </span>
+            @if (r.notes) {
+              <span class="admin-item__notas">{{ r.notes }}</span>
+            }
+            <span class="muted admin-item__fecha">Recibida: {{ r.created_at | fechaHora }}</span>
+          </div>
+          <div class="admin-item__acciones">
+            <label>
+              <span class="sr-only">Estado de la reserva de {{ r.name }}</span>
+              <select
+                [attr.data-estado]="r.estado"
+                [value]="r.estado"
+                (change)="cambiarEstado(r, $any($event.target).value)"
+              >
+                @for (e of estados; track e.valor) {
+                  <option [value]="e.valor" [selected]="e.valor === r.estado">{{ e.texto }}</option>
+                }
+              </select>
+            </label>
+            <app-boton-eliminar [que]="'la reserva de ' + r.name" (confirmado)="eliminar(r)" />
+          </div>
+        </li>
+      }
+    </ul>
+  } @empty {
+    <p class="muted">
+      {{ filtro() ? 'No hay reservas con ese estado.' : 'No hay reservas registradas.' }}
+    </p>
+  }
 }

@@ -1,4 +1,7 @@
 .ventana {
+  --relleno-boton: 1rem;
+  font-size: 1rem;
+  white-space: normal;
   width: min(30rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 1.5rem;

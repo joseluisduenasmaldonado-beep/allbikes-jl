@@ -4,6 +4,7 @@ import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angula
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppComponent } from '../app/app';
 import { routes } from '../app/app.routes';
+import { fechaIso } from '../app/core/utils/fecha';
 import { sesionInterceptor } from '../app/core/interceptors/sesion.interceptor';
 import { TituloStrategy } from '../app/core/services/titulo.strategy';
 import { VERSION } from '../app/core/services/version.token';
@@ -72,7 +73,7 @@ describe('Recorrido de la demostración', () => {
     const formulario = pagina().querySelector<HTMLElement>('app-reservas')!;
     formulario.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
     for (const [campo, valor] of Object.entries({
-      date: '2027-01-15',
+      date: fechaIso(new Date(Date.now() + 86_400_000)),
       name: 'Visitante X',
       phone: '555 010 0199',
       email: 'x@example.com',
@@ -85,7 +86,8 @@ describe('Recorrido de la demostración', () => {
     harness.detectChanges();
     expect(formulario.textContent).toContain('ningún negocio recibió tus datos');
     await pulsar('Verlo en el panel', formulario);
-    expect(pagina().querySelector('.admin-item__nombre')?.textContent).toBe('Visitante X');
+    const nombres = [...pagina().querySelectorAll('.admin-item__nombre')].map((n) => n.textContent);
+    expect(nombres).toContain('Visitante X');
   });
 
   it('Mi cuenta explica por qué no hay contraseña', async () => {

@@ -33,7 +33,7 @@ h3 {
 }
 
 .hora {
-  flex: 0 0 6.5rem;
+  flex: 0 0 8rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -51,11 +51,11 @@ h3 {
   }
 
   .hora {
-    flex-basis: 5.5rem;
+    flex-basis: 7.75rem;
   }
 
   .estado {
     flex-basis: 100%;
-    padding-left: 6.25rem;
+    padding-left: 8.5rem;
   }
 }

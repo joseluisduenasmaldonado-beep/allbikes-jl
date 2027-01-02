@@ -28,7 +28,7 @@ const ENCUADRES: Record<PiezaBicicleta, string> = {
       display: block;
       width: 100%;
       aspect-ratio: 1;
-      background: var(--surface);
+      background: var(--niebla);
       border-radius: 50%;
     }
   `,

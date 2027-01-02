@@ -1,16 +1,33 @@
 <div class="admin-titulo">
   <h1>Órdenes de trabajo</h1>
+  @if (bicicletas().length && !formAbierto()) {
+    <button type="button" id="boton-nuevo" class="btn btn--accent" (click)="abrir()">
+      Nueva orden
+    </button>
+  }
 </div>
 
 @if (!cargando() && bicicletas().length === 0) {
-  <p class="muted">Primero registra la bicicleta en <strong>Bicicletas</strong>; luego podrás abrirle una orden.</p>
-} @else {
-  <form class="reservation-form admin-form" [formGroup]="form" (ngSubmit)="crear()" novalidate aria-labelledby="titulo-form-orden">
+  <p class="muted">
+    Primero registra la bicicleta en <strong>Bicicletas</strong>; luego podrás abrirle una orden.
+  </p>
+} @else if (formAbierto()) {
+  <form
+    class="reservation-form admin-form"
+    [formGroup]="form"
+    (ngSubmit)="crear()"
+    novalidate
+    aria-labelledby="titulo-form-orden"
+  >
     <h2 id="titulo-form-orden" class="admin-form__titulo">Nueva orden</h2>
     <div class="form-row">
       <label>
         Bicicleta
-        <select formControlName="bicicleta_id" [attr.aria-invalid]="invalido('bicicleta_id')">
+        <select
+          id="orden-bici"
+          formControlName="bicicleta_id"
+          [attr.aria-invalid]="invalido('bicicleta_id')"
+        >
           <option value="">Elige una bicicleta</option>
           @for (b of bicicletas(); track b.id) {
             <option [value]="b.id">{{ b.marca }} {{ b.modelo }} · {{ b.cliente }}</option>
@@ -22,7 +39,13 @@
       </label>
       <label>
         Total (pesos)
-        <input type="text" formControlName="total" inputmode="decimal" maxlength="12" [attr.aria-invalid]="invalido('total')" />
+        <input
+          type="text"
+          formControlName="total"
+          inputmode="decimal"
+          maxlength="12"
+          [attr.aria-invalid]="invalido('total')"
+        />
         @if (invalido('total')) {
           <span class="field-error">Escribe un valor sin puntos ni signos, por ejemplo 45000.</span>
         }
@@ -38,13 +61,21 @@
     </div>
     <label>
       Trabajo a realizar
-      <textarea formControlName="descripcion" rows="3" maxlength="1000" [attr.aria-invalid]="invalido('descripcion')"></textarea>
+      <textarea
+        formControlName="descripcion"
+        rows="3"
+        maxlength="1000"
+        [attr.aria-invalid]="invalido('descripcion')"
+      ></textarea>
       @if (invalido('descripcion')) {
         <span class="field-error">Describe el trabajo.</span>
       }
     </label>
     <div class="actions">
-      <button type="submit" class="btn btn--accent" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Crear orden' }}</button>
+      <button type="submit" class="btn btn--accent" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : 'Crear orden' }}
+      </button>
+      <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
     </div>
   </form>
 }
@@ -77,13 +108,17 @@
           <p class="admin-item__texto">{{ o.descripcion }}</p>
           <span>{{ o.total | pesos }}</span>
           <span class="muted admin-item__fecha">
-            Ingresó: {{ o.fecha_ingreso | fechaHora }}{{ o.fecha_entrega ? ' · Entregada: ' : '' }}{{ o.fecha_entrega ? (o.fecha_entrega | fechaHora) : '' }}
+            Ingresó: {{ o.fecha_ingreso | fechaHora }}{{ o.fecha_entrega ? ' · Entregada: ' : ''
+            }}{{ o.fecha_entrega ? (o.fecha_entrega | fechaHora) : '' }}
           </span>
         </div>
         <div class="admin-item__acciones">
           <label>
             <span class="sr-only">Estado de la orden de {{ o.cliente }}</span>
-            <select (change)="cambiarEstado(o, $any($event.target).value)">
+            <select
+              [attr.data-estado]="o.estado"
+              (change)="cambiarEstado(o, $any($event.target).value)"
+            >
               @for (e of estados; track e.valor) {
                 <option [value]="e.valor" [selected]="e.valor === o.estado">{{ e.texto }}</option>
               }
@@ -93,7 +128,9 @@
         </div>
       </li>
     } @empty {
-      <li class="muted">{{ filtro() ? 'No hay órdenes con ese estado.' : 'Todavía no hay órdenes de trabajo.' }}</li>
+      <li class="muted">
+        {{ filtro() ? 'No hay órdenes con ese estado.' : 'Todavía no hay órdenes de trabajo.' }}
+      </li>
     }
   </ul>
 }

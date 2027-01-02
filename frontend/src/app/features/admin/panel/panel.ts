@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NegocioService } from '../../../core/services/negocio.service';
 import { SesionService } from '../../../core/services/sesion.service';
@@ -16,6 +16,7 @@ export class PanelComponent {
 
   protected readonly ficha = inject(NegocioService).ficha;
   protected readonly usuario = this.sesion.usuario;
+  protected readonly menuAbierto = signal(false);
   protected readonly secciones = [
     { ruta: 'resumen', texto: 'Hoy' },
     { ruta: 'reservas', texto: 'Reservas' },
@@ -30,6 +31,12 @@ export class PanelComponent {
   protected saltar(evento: Event, contenido: HTMLElement): void {
     evento.preventDefault();
     contenido.focus();
+  }
+
+  protected cerrarMenu(boton: HTMLElement): void {
+    if (!this.menuAbierto()) return;
+    this.menuAbierto.set(false);
+    boton.focus();
   }
 
   protected salir(): void {

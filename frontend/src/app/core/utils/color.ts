@@ -1,7 +1,7 @@
 import { ColoresNegocio } from '../../../negocio/negocio.model';
 
-/** El fondo más claro sobre el que hay texto: --surface en styles.css. */
-const FONDO = '#202326';
+/** El fondo más oscuro sobre el que hay texto de la marca: --niebla en styles.css. */
+const FONDO = '#d0ddd5';
 const NEGRO = '#0b0b0d';
 const BLANCO = '#ffffff';
 /** Contraste mínimo de WCAG AA para texto normal. */
@@ -13,7 +13,7 @@ export interface Tema {
   claro: string;
   /** Texto encima de un botón con el color de la marca. */
   sobrePrincipal: string;
-  /** Variantes para texto y bordes sobre el fondo oscuro de la página. */
+  /** Variantes para texto y bordes sobre el fondo claro de la página. */
   textoPrincipal: string;
   textoClaro: string;
 }
@@ -29,8 +29,8 @@ export function temaDesdeColor({ principal, claro }: ColoresNegocio): Tema {
     principal: base,
     claro: tonoClaro,
     sobrePrincipal,
-    textoPrincipal: aclararHastaLeerse(base),
-    textoClaro: aclararHastaLeerse(tonoClaro),
+    textoPrincipal: oscurecerHastaLeerse(base),
+    textoClaro: oscurecerHastaLeerse(tonoClaro),
   };
 }
 
@@ -40,10 +40,10 @@ export function contraste(a: string, b: string): number {
   return (claro + 0.05) / (oscuro + 0.05);
 }
 
-function aclararHastaLeerse(color: string): string {
+function oscurecerHastaLeerse(color: string): string {
   let resultado = color;
   for (let paso = 1; contraste(resultado, FONDO) < CONTRASTE_MINIMO && paso <= 20; paso++) {
-    resultado = mezclar(color, BLANCO, paso / 20);
+    resultado = mezclar(color, NEGRO, paso / 20);
   }
   return resultado;
 }

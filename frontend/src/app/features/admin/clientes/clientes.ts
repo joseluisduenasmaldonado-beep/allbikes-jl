@@ -1,22 +1,27 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, OnInit, afterNextRender, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Cliente } from '../../../core/models/admin.model';
 import { mensajeDeError } from '../../../core/models/api.model';
+import { LlamarPipe } from '../../../core/pipes/formato.pipes';
 import { ClientesService } from '../../../core/services/clientes.service';
+import { enfocarPrimerError } from '../../../core/utils/formulario';
 import { BotonEliminarComponent } from '../../../shared/boton-eliminar';
 
 @Component({
   selector: 'app-clientes',
-  imports: [ReactiveFormsModule, BotonEliminarComponent],
+  imports: [LlamarPipe, ReactiveFormsModule, BotonEliminarComponent],
   templateUrl: './clientes.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientesComponent implements OnInit {
   private readonly api = inject(ClientesService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly injector = inject(Injector);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly clientes = signal<Cliente[]>([]);
   protected readonly cargando = signal(true);
+  protected readonly formAbierto = signal(false);
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly aviso = signal<string | null>(null);
@@ -55,6 +60,18 @@ export class ClientesComponent implements OnInit {
     });
   }
 
+  protected abrir(): void {
+    this.formAbierto.set(true);
+    this.enfocar('#cliente-nombre');
+  }
+
+  /** Espera a que la pantalla cambie: el elemento puede no existir todavía. */
+  private enfocar(selector: string): void {
+    afterNextRender(() => this.elemento.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
   protected invalido(campo: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[campo];
     return control.invalid && control.touched;
@@ -64,12 +81,14 @@ export class ClientesComponent implements OnInit {
     this.editando.set(cliente);
     this.aviso.set(null);
     this.form.setValue({ nombre: cliente.nombre, telefono: cliente.telefono, email: cliente.email ?? '' });
-    document.getElementById('cliente-nombre')?.focus();
+    this.abrir();
   }
 
   protected cancelar(): void {
     this.editando.set(null);
     this.form.reset();
+    this.formAbierto.set(false);
+    this.enfocar('#boton-nuevo');
   }
 
   protected guardar(): void {
@@ -78,6 +97,7 @@ export class ClientesComponent implements OnInit {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.error.set('Revisa los campos marcados.');
+      enfocarPrimerError(this.form, this.elemento);
       return;
     }
     const datos = this.form.getRawValue();

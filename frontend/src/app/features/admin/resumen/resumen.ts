@@ -11,7 +11,7 @@ import { forkJoin } from 'rxjs';
 import { ESTADOS_RESERVA } from '../../../core/models/admin.model';
 import { mensajeDeError } from '../../../core/models/api.model';
 import { EstadoReserva } from '../../../core/models/reserva.model';
-import { FechaPipe } from '../../../core/pipes/formato.pipes';
+import { CitaPipe, LlamarPipe } from '../../../core/pipes/formato.pipes';
 import { OrdenesService } from '../../../core/services/ordenes.service';
 import { ReservasService } from '../../../core/services/reservas.service';
 import { fechaIso } from '../../../core/utils/fecha';
@@ -22,7 +22,7 @@ const DIA = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', 
 /** Inicio del panel: lo que el taller debe atender hoy. */
 @Component({
   selector: 'app-resumen',
-  imports: [RouterLink, FechaPipe],
+  imports: [RouterLink, CitaPipe, LlamarPipe],
   templateUrl: './resumen.html',
   styleUrl: './resumen.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

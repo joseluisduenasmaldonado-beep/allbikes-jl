@@ -1,19 +1,23 @@
-/* Tema oscuro. Los colores de la marca salen de src/negocio/ficha.ts. */
+/* Páramo de día: niebla, verde y tinta. Los colores de la marca salen de src/negocio/ficha.ts. */
 :root {
-  --bg: #17191b;
-  --surface: #202326;
-  --linea: #363b40;
-  --borde: #7b8288;
-  --text: #eceae4;
-  --muted: #a9aeb3;
-  --peligro: #ff8a8a;
+  --bg: #e2eae5;
+  --surface: #ffffff;
+  --niebla: #d0ddd5;
+  --linea: #b7c6be;
+  --borde: #64746d;
+  --text: #1b2925;
+  --muted: #45534e;
+  --peligro: #a8201a;
+  /* Flor de frailejón: el tiquete del taller y los avisos. */
+  --flor: #f5e3a1;
+  --asfalto: #26312e;
 
   /* NegocioService reemplaza estos cinco. */
   --primary: #ff7a18;
   --accent: #ff9a3c;
   --on-primary: #0b0b0d;
-  --primary-text: var(--primary);
-  --accent-text: var(--accent);
+  --primary-text: #964708;
+  --accent-text: #7f4a14;
 
   /* Letra de señal de tránsito para los títulos; cada sistema trae la suya. */
   --titulos:
@@ -82,7 +86,8 @@ img {
 }
 
 .franja {
-  background: var(--surface);
+  /* Se funde con el fondo arriba y abajo, sin un corte entre secciones. */
+  background: linear-gradient(var(--bg), var(--niebla) 9rem calc(100% - 9rem), var(--bg));
 }
 
 .muted {
@@ -120,7 +125,7 @@ img {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--bg);
+  background: var(--surface);
   border-bottom: 1px solid var(--linea);
 }
 
@@ -134,8 +139,8 @@ img {
 }
 
 .brand {
-  color: var(--primary-text);
-  font-size: 1.5rem;
+  color: var(--text);
+  font-size: 1.6rem;
   text-decoration: none;
 }
 
@@ -166,9 +171,54 @@ img {
 }
 
 .site-footer {
-  padding-block: 1.75rem;
-  border-top: 1px solid var(--linea);
-  color: var(--muted);
+  padding-block: 2rem;
+  background: var(--asfalto);
+  color: #d5deda;
+}
+
+.site-footer :focus-visible {
+  outline-color: #fff;
+}
+
+/* Menú: en pantallas angostas se abre con un botón. */
+.menu {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 2rem;
+}
+
+.btn.menu-boton {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .btn.menu-boton {
+    display: inline-flex;
+  }
+
+  .menu {
+    display: none;
+    flex-basis: 100%;
+  }
+
+  .menu--abierto {
+    display: block;
+  }
+
+  .menu .nav__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .menu .nav__link {
+    display: block;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--linea);
+  }
 }
 
 /* --- Botones --- */
@@ -177,15 +227,18 @@ img {
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  padding: 0.4rem 1rem;
+  padding: 0.4rem var(--relleno-boton, 1rem);
   border: 1px solid var(--borde);
   border-radius: var(--radius);
-  background: transparent;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .btn:hover {
@@ -201,6 +254,12 @@ img {
 .btn--accent:hover {
   border-color: var(--accent);
   background: var(--accent);
+}
+
+.btn--tinta {
+  border-color: var(--text);
+  background: var(--text);
+  color: #fff;
 }
 
 .btn--grande {
@@ -255,9 +314,8 @@ img {
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--borde);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
-  color-scheme: dark;
   font: inherit;
 }
 
@@ -307,7 +365,8 @@ img {
 }
 
 .form-msg--ok {
-  color: var(--primary-text);
+  color: var(--text);
+  font-weight: 600;
 }
 
 .form-msg--error {
@@ -325,6 +384,7 @@ img {
 .admin-entrar__form {
   width: min(420px, 100%);
   padding: 1.75rem;
+  border: 1px solid var(--linea);
   border-radius: var(--radius);
   background: var(--surface);
 }
@@ -343,11 +403,20 @@ img {
 .admin-usuario {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .admin-usuario {
+    padding-block: 0.6rem;
+    border-top: 1px solid var(--linea);
+  }
 }
 
 .admin-contenido {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   padding-block: 2rem 4rem;
 }
@@ -362,6 +431,38 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.admin-grupo {
+  margin: 1rem 0 0;
+  font-size: 1.3rem;
+}
+
+/* El color acompaña al texto del estado; nunca va solo. */
+[data-estado] {
+  --estado: var(--niebla);
+}
+[data-estado='pendiente'],
+[data-estado='recibida'] {
+  --estado: var(--flor);
+}
+[data-estado='confirmada'],
+[data-estado='en_proceso'] {
+  --estado: #cbe3ef;
+}
+[data-estado='completada'],
+[data-estado='lista'] {
+  --estado: #c6e5cf;
+}
+[data-estado='cancelada'] {
+  --estado: #f0d5d1;
+}
+
+.estado-texto {
+  align-self: start;
+  padding: 0.05rem 0.55rem;
+  border-radius: var(--radius);
+  background: var(--estado);
 }
 
 .admin-titulo h1 {
@@ -383,7 +484,9 @@ img {
 
 .admin-form {
   max-width: none;
+  margin-top: 0.75rem;
   padding: 1.25rem;
+  border: 1px solid var(--linea);
   border-radius: var(--radius);
   background: var(--surface);
 }
@@ -394,7 +497,7 @@ img {
 }
 
 .admin-lista {
-  margin: 0;
+  margin: 0.75rem 0 0;
   padding: 0;
   border-top: 1px solid var(--linea);
   list-style: none;
@@ -426,6 +529,20 @@ img {
 .admin-item__notas {
   color: var(--muted);
   font-style: italic;
+}
+
+.admin-item__acciones select[data-estado] {
+  background: var(--estado);
+}
+
+.admin-item__contacto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.admin-item__contacto a {
+  padding-block: 0.25rem;
 }
 
 .admin-item__fecha {
@@ -472,5 +589,9 @@ img {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .btn {
+    transition: none;
   }
 }

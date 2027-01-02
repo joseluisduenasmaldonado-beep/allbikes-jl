@@ -11,6 +11,8 @@ de ejemplo, sin instalar nada ni registrarse. Con **Pruébalo con tu negocio** s
 
 ![Portada de All Bikes JL con la ilustración de una bicicleta en el páramo](docs/capturas/portada.png)
 
+![Formulario de reserva con el tiquete que suma los servicios elegidos](docs/capturas/reserva.png)
+
 | Panel: lo que hay que atender hoy | La misma demostración con otro negocio |
 |---|---|
 | ![Resumen del día con citas, reservas por confirmar y órdenes](docs/capturas/panel.png) | ![La portada con otro nombre, otra ciudad y color verde](docs/capturas/tu-negocio.png) |
@@ -218,7 +220,10 @@ El nombre, los textos, los colores, los servicios con su precio y duración, y e
    200 KB cada uno). Sin foto se usa la ilustración del proyecto, que toma el color de la marca.
 3. Ejecuta `npm run build` en `frontend/`. Si algo está mal, dice qué corregir y no compila.
 
-Los colores se ajustan solos para que el texto siempre se lea sobre el fondo oscuro.
+Los colores se ajustan solos para que el texto siempre se lea sobre el fondo claro.
+
+Este taller es una muestra, así que `ubicacionEjemplo` dibuja un plano inventado en lugar de un mapa. Con un negocio
+real, quita ese dato y pon su enlace de Google Maps en `mapaUrl`.
 
 El recorrido completo, desde los datos que se le piden al negocio hasta las comprobaciones antes de entregar,
 está en [docs/INSTALAR-CLIENTE.md](docs/INSTALAR-CLIENTE.md).

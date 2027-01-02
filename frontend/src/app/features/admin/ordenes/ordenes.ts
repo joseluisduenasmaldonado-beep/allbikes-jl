@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, OnInit, afterNextRender, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { Bicicleta, ESTADOS_ORDEN, EstadoOrden, Orden } from '../../../core/models/admin.model';
@@ -6,6 +6,7 @@ import { mensajeDeError } from '../../../core/models/api.model';
 import { FechaHoraPipe, PesosPipe } from '../../../core/pipes/formato.pipes';
 import { BicicletasService } from '../../../core/services/bicicletas.service';
 import { OrdenesService } from '../../../core/services/ordenes.service';
+import { enfocarPrimerError } from '../../../core/utils/formulario';
 import { BotonEliminarComponent } from '../../../shared/boton-eliminar';
 
 @Component({
@@ -18,11 +19,14 @@ export class OrdenesComponent implements OnInit {
   private readonly api = inject(OrdenesService);
   private readonly bicicletasApi = inject(BicicletasService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly injector = inject(Injector);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly estados = ESTADOS_ORDEN;
   protected readonly ordenes = signal<Orden[]>([]);
   protected readonly bicicletas = signal<Bicicleta[]>([]);
   protected readonly cargando = signal(true);
+  protected readonly formAbierto = signal(false);
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly aviso = signal<string | null>(null);
@@ -66,6 +70,25 @@ export class OrdenesComponent implements OnInit {
     this.filtro.set(valor as EstadoOrden | '');
   }
 
+  protected abrir(): void {
+    this.formAbierto.set(true);
+    this.enfocar('#orden-bici');
+  }
+
+  /** Espera a que la pantalla cambie: el elemento puede no existir todavía. */
+  private enfocar(selector: string): void {
+    afterNextRender(() => this.elemento.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  protected cancelar(): void {
+    this.form.reset();
+    this.error.set(null);
+    this.formAbierto.set(false);
+    this.enfocar('#boton-nuevo');
+  }
+
   protected invalido(campo: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[campo];
     return control.invalid && control.touched;
@@ -77,6 +100,7 @@ export class OrdenesComponent implements OnInit {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.error.set('Revisa los campos marcados.');
+      enfocarPrimerError(this.form, this.elemento);
       return;
     }
     const valores = this.form.getRawValue();
@@ -92,7 +116,7 @@ export class OrdenesComponent implements OnInit {
         next: () => {
           this.guardando.set(false);
           this.aviso.set('Orden de trabajo creada.');
-          this.form.reset();
+          this.cancelar();
           this.cargar();
         },
         error: (err: unknown) => {
