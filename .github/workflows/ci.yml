@@ -51,6 +51,27 @@ jobs:
         with:
           path: frontend/dist/demo/browser
 
+  # Guardián de rendimiento: compila la demostración y la mide con Lighthouse.
+  # Falla si el rendimiento, la accesibilidad o las buenas prácticas bajan de los
+  # umbrales de frontend/lighthouserc.json. Es un trabajo aparte para no frenar la
+  # publicación por una medición: avisa, no bloquea el despliegue.
+  rendimiento:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build:demo
+      - name: Lighthouse CI
+        run: npx --yes @lhci/cli@0.15.x autorun
+
   # Publica la demostración en GitHub Pages solo desde main y si todo lo anterior pasó.
   # Requiere Settings > Pages > Source: GitHub Actions.
   publicar-demo:
