@@ -1,12 +1,12 @@
 /* Páramo de día: niebla, verde y tinta. Los colores de la marca salen de src/negocio/ficha.ts. */
 :root {
-  --bg: #f0f4f1;
+  --bg: #e2eae5;
   --surface: #ffffff;
-  --niebla: #dfe8e2;
-  --linea: #c9d5ce;
-  --borde: #70807a;
+  --niebla: #d0ddd5;
+  --linea: #b7c6be;
+  --borde: #64746d;
   --text: #1b2925;
-  --muted: #4c5b55;
+  --muted: #45534e;
   --peligro: #a8201a;
   /* Flor de frailejón: el tiquete del taller y los avisos. */
   --flor: #f5e3a1;
@@ -16,8 +16,8 @@
   --primary: #ff7a18;
   --accent: #ff9a3c;
   --on-primary: #0b0b0d;
-  --primary-text: #a84b06;
-  --accent-text: #955110;
+  --primary-text: #964708;
+  --accent-text: #7f4a14;
 
   /* Letra de señal de tránsito para los títulos; cada sistema trae la suya. */
   --titulos:
@@ -86,7 +86,8 @@ img {
 }
 
 .franja {
-  background: var(--niebla);
+  /* Se funde con el fondo arriba y abajo, sin un corte entre secciones. */
+  background: linear-gradient(var(--bg), var(--niebla) 9rem calc(100% - 9rem), var(--bg));
 }
 
 .muted {
@@ -235,6 +236,9 @@ img {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .btn:hover {
@@ -585,5 +589,9 @@ img {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .btn {
+    transition: none;
   }
 }

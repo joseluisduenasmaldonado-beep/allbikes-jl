@@ -134,6 +134,45 @@
   }
 }
 
+/* Cada bloque aparece mientras entra en la pantalla, al ritmo del desplazamiento.
+   Sin soporte del navegador, o si la persona prefiere menos movimiento, se ve fijo. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .section h2,
+    .servicio,
+    app-reservas,
+    #contacto,
+    #ubicacion {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 180px;
+    }
+
+    /* Solo opacidad: moverlo soltaría el tiquete, que va fijo al bajar. */
+    app-reservas {
+      display: block;
+      animation-name: aclarar;
+    }
+
+    .dos-columnas h2 {
+      animation: none;
+    }
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+}
+
+@keyframes aclarar {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Contacto y ubicación */
 .dos-columnas {
   display: grid;

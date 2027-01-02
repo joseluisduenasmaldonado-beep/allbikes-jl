@@ -1,7 +1,7 @@
 import { ColoresNegocio } from '../../../negocio/negocio.model';
 
 /** El fondo más oscuro sobre el que hay texto de la marca: --niebla en styles.css. */
-const FONDO = '#dfe8e2';
+const FONDO = '#d0ddd5';
 const NEGRO = '#0b0b0d';
 const BLANCO = '#ffffff';
 /** Contraste mínimo de WCAG AA para texto normal. */
