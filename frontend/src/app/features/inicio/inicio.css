@@ -162,7 +162,8 @@
 
 @keyframes aparecer {
   from {
-    opacity: 0;
+    /* Solo desliza: el texto nunca pierde opacidad, para que el contraste
+       se cumpla a cualquier altura del scroll (no solo al terminar de entrar). */
     translate: 0 1.75rem;
   }
 }
